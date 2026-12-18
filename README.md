@@ -2,286 +2,236 @@
 
 # ZeroLink-NAS
 
-**零额外物理存储的 NAS 硬链接（Hard Link）与内核级只读 Bind Mount 图形化管理工具**
+**给 NAS 用的「不占双倍硬盘空间的只读文件分享器」**
 
-专为 **QNAP（威联通）QTS** 深度优化，同时兼容 **群晖 / 飞牛 fnOS / 绿联 / TrueNAS / Unraid / 通用 Linux NAS**
-**~8 MB 单二进制** · **100% 离线零 CDN** · **不唤醒休眠硬盘** · **支持免安装便携试玩**
+同一部 40GB 的电影，电视能看、家人能看、自己能看——**硬盘只占 1 份空间，谁都删不坏原件，私人照片彻底藏得严严实实**！
+
+专为 **威联通（QNAP）** 深度优化，同时支持 **群晖 / 飞牛 fnOS / 绿联 / TrueNAS / Unraid / 通用 Linux NAS**
+**~8 MB 轻量网页面板** · **断网局域网秒开** · **平时不打扰硬盘休眠** · **支持 Windows/Mac 电脑 10 秒零风险试玩**
 
 [简体中文](./README.md) | [English](./README_EN.md)
 
 [![CI](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/ci.yml/badge.svg)](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/ci.yml)
 [![Release](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/release.yml/badge.svg)](https://github.com/HXHXXYXH/zerolink-nas/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](./LICENSE)
-[![Go](https://img.shields.io/badge/Go-1.26+-00ADD8.svg)](https://go.dev/)
 [![Docker Multi-Arch](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED.svg)](https://github.com/HXHXXYXH/zerolink-nas/pkgs/container/zerolink-nas)
-[![QNAP QPKG](https://img.shields.io/badge/QNAP-Native%20.qpkg-10b981.svg)](https://github.com/HXHXXYXH/zerolink-nas/releases)
+[![QNAP QPKG](https://img.shields.io/badge/QNAP-威联通原生安装包-10b981.svg)](https://github.com/HXHXXYXH/zerolink-nas/releases)
 
 <br />
 
-<img src="./docs/screenshots/01-dashboard.png" alt="ZeroLink-NAS Dashboard" width="96%" />
+<img src="./docs/screenshots/01-dashboard.png" alt="ZeroLink-NAS 总览面板" width="96%" />
 
 </div>
 
 ---
 
-## 一句话看懂它解决什么问题
+## 一分钟听懂：这工具到底能帮你干嘛？
 
-你的 NAS 里有一份主库（电影、剧集、学习资料、软件、个人照片、敏感凭证）：
-- 想让 **家人共享账号** 或 **客厅智能电视 / Emby / Jellyfin** 直接看里面的影视和资料；
-- 但 **绝不想复制一份占双倍 TB 空间**、**绝不能让他们误删改原件**、**绝不能让他们看到个人照片与隐私文件**；
-- 或者玩 **PT 保种**，需要在不破坏原保种目录的前提下，0 空间整理刮削媒体库。
+假设你的 NAS 里有一个主力文件夹，里面什么都放：电影、剧集、学习课程、软件安装包，还有**个人照片、家庭证件照、工作机密**。
 
-**ZeroLink-NAS** 用一个清爽的离线 Web 控制台统一管理两大 Linux 底层零占用引擎：
-- **Engine A（内核级只读 Bind Mount）**：整目录实时同步映射，新增电影/课程秒同步，内核级 `EROFS` 禁止删改；
-- **Engine B（同卷 POSIX Hard Link）**：精准挑单文件或子目录 0 字节硬链接，支持 `Dry-Run` 预演、同源 `inode` 全卷反查与强校验安全解绑。
+平时最头疼的三件事：
+1. **想给家人看资料、给客厅电视看电影，但怕他们手滑误删或改坏原文件**；
+2. **如果复制一份放到“电视共享”里，4TB 电影直接变 8TB，硬盘瞬间爆满**；
+3. **只想把隐私文件夹里的某 1 张合照或某 1 个文档分享出去，不想把整个私人相册暴露出去**（以及玩 PT 保种时，不想破坏原下载文件夹又想整理漂亮海报墙）。
+
+**ZeroLink-NAS** 用一个像网盘一样点点鼠标就能用的网页界面，提供了两种**「额外占 0 字节空间」**的分享方式：
+
+| 场景 | 你在界面里用哪个功能？ | 生活化比喻（秒懂） | 效果 |
+|---|---|---|---|
+| **整目录长期分享**<br/>（如电影库、课程库、软件库） | **整文件夹只读共享**<br/>*(专业名：只读 Bind Mount)* | 给房间装一面**单向防弹玻璃窗**：你往主库放新电影，电视立刻能看，但对面连碰都碰不到原件 | 占 **0 空间** · 新文件秒同步 · 绝对删不坏 |
+| **精准挑几个单文件分享**<br/>（如从隐私相册挑 1 张照片、PT 单片整理） | **单文件零空间分享**<br/>*(专业名：硬链接 Hard Link)* | 给同一本书在两个书架各贴一张**直达门牌**：对面删掉门牌，原书毫发无损，随时能查书在哪几个书架有门牌 | 占 **0 空间** · 精准挑文件 · 删分身不伤原件 |
 
 ---
 
-## 实机界面预览（100% 离线零 CDN · 暗/浅双色 · 中英双语）
+## 实机界面一览（大白话界面 · 暗/浅双色 · 断网秒开）
 
 <table>
   <tr>
     <td width="50%">
-      <strong>双栏硬链接工作室（同卷 st_dev 校验 + Dry-Run 预演）</strong><br />
-      <img src="./docs/screenshots/02-hardlink-studio.png" alt="Hard Link Studio" />
+      <strong>单文件零空间分享（自动核对同一块硬盘 + 先预演不动硬盘）</strong><br />
+      <img src="./docs/screenshots/02-hardlink-studio.png" alt="单文件零空间分享" />
     </td>
     <td width="50%">
-      <strong>同源 Inode 追踪与安全解绑（保护主库 + nlink &gt;= 2 护栏）</strong><br />
-      <img src="./docs/screenshots/03-inode-inspector.png" alt="Inode Inspector" />
+      <strong>分身查找与安全取消（主库原件自动加锁，绝不会误删最后一份）</strong><br />
+      <img src="./docs/screenshots/03-inode-inspector.png" alt="分身查找与安全取消" />
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <strong>内核只读 Bind Mount 管理与 QTS 自愈/关机钩子体检</strong><br />
-      <img src="./docs/screenshots/04-mount-manager.png" alt="Bind Mount Manager" />
+      <strong>整文件夹实时只读共享（开关一键控制 + 风险红灯提醒）</strong><br />
+      <img src="./docs/screenshots/04-mount-manager.png" alt="整文件夹实时只读共享" />
     </td>
     <td width="50%">
-      <strong>安全护栏、SMB ABE 隐身隔离体检与安全重启命令</strong><br />
-      <img src="./docs/screenshots/05-security-smb-abe.png" alt="Security and SMB ABE" />
+      <strong>安全保护、局域网“隐身隔离”体检与全部操作记录</strong><br />
+      <img src="./docs/screenshots/05-security-smb-abe.png" alt="安全保护与操作记录" />
     </td>
   </tr>
 </table>
 
 <details>
-<summary>点击查看浅色主题 + English 双语界面预览</summary>
+<summary>点击查看浅色主题 + English 英文界面预览</summary>
 <br />
-<img src="./docs/screenshots/06-light-theme-en.png" alt="Light Theme English Dashboard" width="96%" />
+<img src="./docs/screenshots/06-light-theme-en.png" alt="浅色英文总览面板" width="96%" />
 </details>
 
 ---
 
-## 极速上手：4 种零门槛使用与安装方式（按推荐顺序）
+## 新手怎么上手？4 种零门槛方式任选其一
 
-| 适合人群 | 推荐方式 | 耗时 | 是否触碰真实 NAS 数据 |
-|---|---|---|---|
-| **先看效果再决定是否部署** | **方式 0：便携体验测试包（Portable Demo）** | 10 秒 | **否（100% 独立沙箱）** |
-| **所有 Linux NAS（威联通/群晖/飞牛/绿联/TrueNAS）** | **方式 1：1 条命令一键自动安装** | 1 分钟 | 是（仅操作白名单目录） |
-| **不想研究配置路径与命令的新手** | **方式 2：复制 AI 安装提示词（AI 帮你生成全套配置）** | 1 分钟 | 按你确认后执行 |
-| **威联通用户（免装 Docker / Container Station）** | **方式 3：原生 `.qpkg` 安装包** | 1 分钟 | 是（宿主机原生运行） |
+| 你现在的想法 | 直接选这种方式 | 预计耗时 |
+|---|---|---|
+| **我有点怕搞坏 NAS，想先在电脑上点着玩玩看** | 👉 **方式 0：电脑便携体验包**（100% 模拟环境，不碰你任何真实文件） | 10 秒 |
+| **我完全看不懂代码和路径，想让 AI 手把手带我装** | 👉 **方式 1：复制 AI 辅助安装提示词**（发给豆包/DeepSeek/ChatGPT 照抄就行） | 1 分钟 |
+| **我能连上 NAS 命令行，想一条命令自动装好** | 👉 **方式 2：一行命令全自动安装**（自动识别威联通/群晖/飞牛/绿联） | 1 分钟 |
+| **我是威联通 NAS，不想折腾 Docker，想像装 App 一样上传安装** | 👉 **方式 3：威联通原生 `.qpkg` 安装包**（直接进 App Center 点上传） | 1 分钟 |
 
 ---
 
-### 方式 0：免安装便携体验测试包（强烈推荐先试玩！）
+### 方式 0：先试玩再决定！电脑 10 秒免安装便携体验包（0 风险）
 
-不敢直接往主力 NAS 上装？可以先在自己的 **Windows / macOS / Linux 电脑** 上 10 秒体验真实硬链接、`Dry-Run`、`Inode` 反查、隐私黑名单二次确认和只读挂载管理——**100% 运行在独立演示沙箱里，绝不碰你电脑或 NAS 的任何真实文件**！
+不用连 NAS、不用装任何环境，下载解压就能在自己电脑上体验全部真实功能（所有演示文件都在它自带的小沙箱文件夹里，**绝不会动你电脑或 NAS 的任何真实文件**）：
 
-1. 前往 [**Releases 页面**](https://github.com/HXHXXYXH/zerolink-nas/releases) 下载对应系统的便携体验包：
-   - **Windows 电脑**：`ZeroLink-NAS_<version>_Portable_Demo_Windows_amd64.zip` → 解压后双击 **`Start_Demo_双击启动体验.bat`**
-   - **macOS (Apple Silicon)**：`ZeroLink-NAS_<version>_Portable_Demo_macOS_arm64.tar.gz` → 解压后双击 **`Start_Demo.command`**
-   - **Linux 电脑 / 测试机**：`ZeroLink-NAS_<version>_Portable_Demo_Linux_amd64.tar.gz` → 运行 `./start-demo.sh`
-2. 浏览器会自动打开 `http://127.0.0.1:8780`，输入预设体验账号即可畅玩：
-   - 账号：`admin`
+1. 点进 [**Releases 下载页**](https://github.com/HXHXXYXH/zerolink-nas/releases)，下载对应你电脑的体验包：
+   - **Windows 电脑**：下载 `ZeroLink-NAS_<版本号>_Portable_Demo_Windows_amd64.zip` → 解压 → 双击 **`Start_Demo_双击启动体验.bat`**
+   - **苹果 Mac（M1/M2/M3/M4 芯片）**：下载 `ZeroLink-NAS_<版本号>_Portable_Demo_macOS_arm64.tar.gz` → 解压 → 双击 **`Start_Demo.command`**
+   - **Linux 电脑**：下载 `ZeroLink-NAS_<版本号>_Portable_Demo_Linux_amd64.tar.gz` → 运行 `./start-demo.sh`
+2. 浏览器会自动弹开 `http://127.0.0.1:8780`，直接用预设体验账号登录就能随便点着试：
+   - 用户名：`admin`
    - 密码：`ZeroLinkDemo2026`
-3. 想直接在 Linux 终端里一行启动便携 Demo？也可以直接执行：
-   ```bash
-   curl -fsSL https://raw.githubusercontent.com/HXHXXYXH/zerolink-nas/main/scripts/install.sh | sh -s -- --mode demo
-   ```
 
 ---
 
-### 方式 1：1 条命令一键安装（自动识别主流 NAS）
+### 方式 1：小白最省心——复制这段话发给 AI，让 AI 手把手帮你装好
 
-SSH 登录你的 NAS，直接复制执行下面这一行命令即可：
+把下面方括号 **`[ ]`** 里的内容换成你自己的大白话，整段发给 **Antigravity / 豆包 / DeepSeek / ChatGPT / Claude / 通义千问**，AI 会根据你家 NAS 的实际情况，直接给你生成好全套配置文件和每一步怎么点：
+
+```text
+我想在自己的 NAS 上安装开源工具 ZeroLink-NAS（网址：https://github.com/HXHXXYXH/zerolink-nas），
+我不太懂技术术语，请你全程用大白话、分步骤手把手教我完成安装和配置。
+
+我的情况如下：
+1. 我家 NAS 的品牌和型号：[例如：威联通 / 群晖 / 飞牛 fnOS / 绿联 / 极空间]
+2. 我大概怎么存文件：[例如：主文件夹叫“我的资料”，里面有 电影、学习、软件、个人照片]
+3. 我想分享给谁看：[例如：客厅电视只能看“电影”；家人账号可以看“学习和软件”，但绝对不能看到“个人照片”，也不能删改我的原文件]
+4. 我希望的安装方式：[如果你不懂怎么选，直接写：请你帮我挑最简单稳妥的方式]
+5. 我平时连 GitHub 顺不顺畅：[顺畅 / 经常打不开，需要离线或国内镜像方案]
+
+请你：
+1) 先告诉我怎么确认我的硬盘路径叫什么；
+2) 直接帮我写好可以复制粘贴的配置文件（config.json、mounts.conf 和 docker-compose.yml），每行加一句大白话注释；
+3) 给出一步一步的执行命令（如果是威联通，不要修改 autorun.sh，重启共享服务时要加防终端卡死的重定向）；
+4) 装好后教我怎么先点“先预演看看效果（不动硬盘）”确认安全后再正式使用。
+```
+
+---
+
+### 方式 2：1 条命令全自动安装（威联通 / 群晖 / 飞牛 / 绿联 / Linux 通用）
+
+如果你能用 SSH 登录到 NAS，直接粘贴运行下面这一行命令即可：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/HXHXXYXH/zerolink-nas/main/scripts/install.sh | sh
 ```
 
-脚本会自动完成以下工作（全 POSIX `/bin/sh`，兼容 QTS BusyBox）：
-1. 自动识别你的 NAS 品牌与数据卷路径（威联通 `/share/CACHEDEV1_DATA`、群晖 `/volume1`、飞牛 `/vol1`、绿联 `/volume1`、TrueNAS/Linux `/mnt`）与 CPU 架构（`amd64` / `arm64`）；
-2. 自动检测 Docker（包含威联通 Container Station 路径），生成免 `privileged` 的高安全 `docker-compose.yml`、`config.json`、`mounts.conf` 并下载宿主机伴随脚本 `zerolink-host-helper.sh`；
-3. 自动拉起服务，浏览器打开 **`http://<你的NAS内网IP>:8780`** 设置管理员密码即可使用！
+它会自动认出你的 NAS 品牌、硬盘主路径和 Docker，生成好高安全配置并把网页控制台跑起来。装完后在浏览器打开 **`http://<你的NAS内网IP>:8780`**，设一个管理密码就能开始用！
 
-> **常用可选参数**：
-> - 指定数据卷根目录与端口：
->   ```bash
->   curl -fsSL https://raw.githubusercontent.com/HXHXXYXH/zerolink-nas/main/scripts/install.sh | sh -s -- --mode docker --volume /volume1 --port 8780
->   ```
-> - 机器没装 Docker，直接装独立静态二进制：
->   ```bash
->   curl -fsSL https://raw.githubusercontent.com/HXHXXYXH/zerolink-nas/main/scripts/install.sh | sh -s -- --mode binary
->   ```
-> - 启用宿主机只读 Bind Mount 开机自愈与关机安全卸载（免 `privileged` 容器核心伴随命令）：
+> **补充几条常用小命令**：
+> - 让「整文件夹只读共享」在 NAS 重启后也能自动恢复、关机不卡住（Docker 安装后建议运行一次）：
 >   ```bash
 >   sh /share/CACHEDEV2_DATA/zerolink/zerolink-host-helper.sh install-hooks
 >   ```
+> - 你的 NAS 没装 Docker？强制安装独立的绿色单文件版：
+>   ```bash
+>   curl -fsSL https://raw.githubusercontent.com/HXHXXYXH/zerolink-nas/main/scripts/install.sh | sh -s -- --mode binary
+>   ```
+> - 手动指定群晖或飞牛的硬盘路径与端口：
+>   ```bash
+>   curl -fsSL https://raw.githubusercontent.com/HXHXXYXH/zerolink-nas/main/scripts/install.sh | sh -s -- --mode docker --volume /volume1 --port 8780
+>   ```
 
 ---
 
-### 方式 2：AI 辅助一键部署提示词（复制给任意 AI 助手即可手把手装好）
+### 方式 3：威联通专属原生安装包（像手机装 App 一样点一下就装好）
 
-如果你不熟悉 Linux 路径、SSH 或 Docker Compose，直接把下方提示词里的 **`[方括号]`** 改成你自己的情况，整段发给 **Antigravity / ChatGPT / Claude / DeepSeek / 豆包 / 通义千问** 即可让 AI 帮你生成 100% 贴合你机器的配置与检查命令：
+> 注：`.qpkg` 是威联通（QNAP）专属的安装包格式；群晖、飞牛、绿联等品牌请用上面的「方式 1」或「方式 2」。
 
-```text
-请帮我部署开源项目 ZeroLink-NAS（仓库地址：https://github.com/HXHXXYXH/zerolink-nas）。
-以下是我的 NAS 环境与共享需求：
-1. NAS 品牌与系统：[例如：威联通 QTS 5.2 / 群晖 DSM 7.2 / 飞牛 fnOS / 绿联 UGOS Pro / 通用 Linux]
-2. CPU 架构：[例如：x86_64 (Intel/AMD) 或 arm64]
-3. 期望部署方式：[例如：Docker Compose 免特权 Host Helper 模式 / 威联通原生 .qpkg / 独立二进制]
-4. 我的主数据卷根路径：[例如：/share/CACHEDEV1_DATA 或 /volume1 或 /vol1]
-5. 我的主库源目录（禁止被误删）：[例如：/share/CACHEDEV1_DATA/MainLibrary]
-6. 想整目录只读共享出去的子目录：[例如：Movies -> MediaTV/Movies，Courses -> Shared/Courses]
-7. 必须严格隔离、禁止挂载出去的隐私目录：[例如：个人照片、敏感凭证、Private]
-8. 我的网络情况：[能否直连 GitHub / GHCR，还是需要本地构建或离线 docker save/load]
-
-请你：
-1) 严格遵循 ZeroLink-NAS 的配置格式（configs/config.docker.example.json 与 SRC|DST 格式的 mounts.conf），为我生成可直接复制使用的 config.json、mounts.conf 和 docker-compose.yml；
-2) 给出逐步执行命令（如果是 QNAP QTS，请注意不要修改 autorun.sh，重启 SMB 用 `sh /etc/init.d/smb.sh restart >/dev/null 2>&1 </dev/null`）；
-3) 提醒我首次打开 Web UI（默认端口 8780）后的验收步骤，先用 Dry-Run 预演再正式创建硬链接。
-```
+1. 打开 [**Releases 下载页**](https://github.com/HXHXXYXH/zerolink-nas/releases)，下载对应你机器芯片的安装包：
+   - 绝大多数 Intel / AMD 威联通机型：下 `ZeroLinkNAS_<版本号>_x86_64.qpkg`
+   - ARM 芯片机型：下 `ZeroLinkNAS_<版本号>_arm_64.qpkg`
+2. 打开威联通桌面 **App Center → 右上角「手动安装」**，选中刚下载的 `.qpkg` 文件点安装。
+3. 装完后威联通桌面上会直接出现 **ZeroLink-NAS** 图标，点开（端口 `8780`）就能用，**完全不需要安装 Container Station / Docker**！
 
 ---
 
-### 方式 3：威联通原生 `.qpkg` 安装包（零 Docker 依赖 · 桌面自带图标）
-
-> 注：`.qpkg` 为威联通 QTS / QuTS hero 专属格式；群晖、飞牛、绿联等其他 NAS 请使用上方「方式 1：一键安装」或 Docker Compose。
-
-1. 前往 [**GitHub Releases**](https://github.com/HXHXXYXH/zerolink-nas/releases) 下载对应架构的 `.qpkg`：
-   - Intel / AMD 机型：`ZeroLinkNAS_<version>_x86_64.qpkg`
-   - ARM64 机型：`ZeroLinkNAS_<version>_arm_64.qpkg`
-2. 打开威联通 **App Center → 右上角「手动安装」** 上传 `.qpkg` 完成安装。
-3. 安装后桌面会出现 **ZeroLink-NAS** 应用图标（端口 `8780`），默认以 `native` 模式直跑宿主机 Mount Namespace，无需 Container Station。
-4. 配置文件位于安装目录 `data/config.json` 与 `data/mounts.conf`（支持直接修改 `mounts_conf_path` 平滑接管你现有的 `SRC|DST` 挂载表）。
-
----
-
-### 方式 4：手动 Docker Compose & 离线镜像导入
+## 小白一分钟名词小词典（看不懂技术词？点开看这里）
 
 <details>
-<summary>点击展开手动 Docker Compose 配置、主流 NAS 卷路径表与国内离线导入命令</summary>
+<summary>点开查看常见技术词汇的大白话翻译（完全不看也能正常使用本工具）</summary>
 
-#### 主流 NAS 数据卷路径对照表
+| 别人常说的专业词 | 大白话到底是什么意思？ |
+|---|---|
+| **Hard Link（硬链接）** | **单文件零空间分享**。把同一份硬盘文件在另一个文件夹也挂一个入口。不额外占硬盘，删掉分享入口时原文件毫发无损。唯一要求：原文件和目标文件夹必须在**同一块硬盘分区**里。 |
+| **Read-Only Bind Mount（只读挂载）** | **整文件夹实时只读共享**。把主库里的整个文件夹实时“投影”到另一个共享文件夹里，而且由系统底层强制锁死为**只能看、不能删、不能改**。主库新下载了电影，投影那边 1 秒同步出现。 |
+| **Inode（索引节点）** | **文件的身份证号**。只要两个文件入口的“身份证号”和硬盘分区号完全一样，就说明它们背后共用同一份真实数据，没有多占哪怕 1 字节空间。 |
+| **nlink（链接计数）** | **这份文件目前总共有几份入口/分身**。`1` 表示只有原件自己；`2` 表示除了原件外，还零空间分享给了 1 个地方。本工具在取消分享前会强校验它 `>= 2`，保证绝不误删最后一份原件。 |
+| **st_dev（设备号）** | **硬盘分区的门牌号**。用来核对原文件和目标目录是不是在同一块硬盘上。 |
+| **Dry-Run（干跑 / 预演）** | **先演习一遍、绝不动真实硬盘**。点“先预演看看效果”会提前告诉你哪些文件准备放去哪、有没有重名冲突，确认无误再真正执行。 |
+| **Docker / Container** | 可以理解成**给软件准备的独立打包盒**，群晖、威联通、飞牛、绿联只要装了 Docker，就能直接跑同一个软件，不用操心系统环境差异。 |
+| **SMB ABE（访问枚举）** | **局域网共享“隐身术”**。开启之后，电视账号或家人账号用手机/电脑连 NAS 时，只能看到自己有权限的共享文件夹，连你的私人共享名字都完全看不见。 |
+| **硬盘休眠友好** | 很多工具会在后台隔几分钟就扫描一遍整个硬盘，导致机械硬盘整天嗡嗡转睡不着觉。ZeroLink-NAS 后台**从不主动扫盘**，只有你点开网页手动浏览时才会按需读取。 |
 
-| NAS 品牌 / 系统 | 典型数据卷根路径（填入 `allowlist_roots` 与 Compose 挂载） | 推荐交付形态 |
+</details>
+
+<details>
+<summary>点开查看：主流 NAS 硬盘路径对照表 & 国内离线导入 Docker 镜像方法</summary>
+
+#### 主流 NAS 常见硬盘主路径
+
+| NAS 品牌 / 系统 | 常见主硬盘路径 | 推荐安装方式 |
 |---|---|---|
-| **QNAP（威联通 QTS / QuTS hero）** | `/share/CACHEDEV1_DATA`（DataVol1） | 原生 `.qpkg` 或 Docker Host Helper |
-| **Synology（群晖 DSM）** | `/volume1`（存储空间 1） | Docker（Host Helper / `rshared`） |
-| **fnOS（飞牛 NAS）** | `/vol1` | Docker（Host Helper / `rshared`） |
-| **UGREEN（绿联 UGOS Pro）** | `/volume1` | Docker（Host Helper / `rshared`） |
-| **TrueNAS Scale / Unraid / 通用 Linux** | `/mnt/<pool>` 或 `/mnt/user` | Docker 或 独立 Linux 二进制 |
+| **威联通（QNAP QTS / QuTS hero）** | `/share/CACHEDEV1_DATA` | 原生 `.qpkg` 或 一键脚本（Docker） |
+| **群晖（Synology DSM）** | `/volume1` | 一键脚本（Docker） |
+| **飞牛（fnOS）** | `/vol1` | 一键脚本（Docker） |
+| **绿联（UGOS Pro）** | `/volume1` | 一键脚本（Docker） |
+| **TrueNAS Scale / Unraid / 通用 Linux** | `/mnt/<存储池名>` 或 `/mnt/user` | Docker 或 独立绿色二进制版 |
 
-#### 手动 Docker Compose（推荐免 `privileged` Host Helper 模式）
-
-```bash
-mkdir -p /share/CACHEDEV2_DATA/zerolink
-cp configs/config.docker.example.json /share/CACHEDEV2_DATA/zerolink/config.json
-cp configs/mounts.conf.example /share/CACHEDEV2_DATA/zerolink/mounts.conf
-cp scripts/zerolink-host-helper.sh /share/CACHEDEV2_DATA/zerolink/zerolink-host-helper.sh
-chmod +x /share/CACHEDEV2_DATA/zerolink/zerolink-host-helper.sh
-
-docker compose up -d
-sh /share/CACHEDEV2_DATA/zerolink/zerolink-host-helper.sh install-hooks
-```
-
-如需尝试容器内直接穿透宿主机挂载（免 Host Helper），请参考 [`docker-compose.rshared.yml`](./docker-compose.rshared.yml)。
-
-#### 国内 / 受限网络离线镜像导入
+#### 如果 NAS 无法直连外网拉取 Docker 镜像（离线导入法）
 
 ```bash
-# 在可联网机器拉取或构建并打包
+# 1. 在能正常上网的电脑上拉取并保存成单个文件
 docker pull ghcr.io/hxhxxyxh/zerolink-nas:latest
 docker save ghcr.io/hxhxxyxh/zerolink-nas:latest -o zerolink-nas.tar
 
-# 上传至 NAS 后导入
+# 2. 把 zerolink-nas.tar 传到 NAS 上，运行这一行导入即可
 docker load -i zerolink-nas.tar
 ```
+
+> 进阶说明：默认 [`docker-compose.yml`](./docker-compose.yml) 采用**免最高权限（无 `privileged`）的高安全协作模式**；如果你熟悉 Linux 容器并想尝试容器内直接穿透挂载，可参考 [`docker-compose.rshared.yml`](./docker-compose.rshared.yml)。
 
 </details>
 
 ---
 
-## 双引擎技术架构与边界对比
+## 为什么可以放心装在存满重要数据的 NAS 上？
 
-```mermaid
-flowchart TB
-    subgraph Source["同存储卷主库（例如 /share/CACHEDEV1_DATA/MainLibrary）"]
-        DIR_PUB["公开可复用子目录\n（持续新增文件：Movies / Courses / Software）"]
-        DIR_PRIV["隐私隔离目录\n（Private / 个人照片 / 敏感凭证，整目录拦截）"]
-        FILE_ONE["隐私目录中偶发需分享的单个文件"]
-        DIR_PRIV --- FILE_ONE
-    end
-
-    subgraph EngineA["Engine A：Kernel Read-Only Bind Mount（VFS 挂载层）"]
-        BM["mount --bind SRC DST\nmount -o remount,ro,bind DST"]
-        GUARD["自愈与安全层\n• 纯内存 /proc/mounts 巡检（不唤醒休眠盘）\n• /etc/rcK.d/K01* 关机优先安全卸载"]
-        BM --- GUARD
-    end
-
-    subgraph EngineB["Engine B：POSIX Hard Link（ext4 / NTFS inode 层）"]
-        HL["同卷 os.Link / cp -al 语义（共享同一 inode）\n• 严格校验 st_dev 同卷\n• 可选 chmod a-w 防原地覆盖\n• 同 inode 全卷按需反查与安全解绑"]
-    end
-
-    subgraph Targets["目标共享文件夹（配合 SMB ABE 隐身隔离）"]
-        T_SHARED["共用只读共享（Shared/FromMain）\n• 实时只读子目录 + 单文件硬链接区"]
-        T_TV["客厅影音共享（MediaTV，全局 RO）\n• 实时只读影视目录 + 单片硬链接区"]
-    end
-
-    DIR_PUB -->|"0 额外空间 · 新增秒同步 · 内核级 EROFS 只读"| EngineA
-    EngineA --> T_SHARED
-    EngineA --> T_TV
-    FILE_ONE -->|"0 额外空间 · 精准单文件 · 删分身不伤原件"| EngineB
-    EngineB --> T_SHARED
-    EngineB --> T_TV
-```
-
-| 维度 | Engine A：只读 Bind Mount | Engine B：硬链接（Hard Link） | 普通复制（Copy） | 软链接（Symlink） |
-|---|---|---|---|---|
-| **额外物理存储占用** | **0 字节** | **0 字节** | 100%（翻倍） | 极小 |
-| **源目录新增文件自动同步** | **秒级实时同步** | 仅对链接瞬间已有文件生效 | 不同步 | 同步 |
-| **防目标用户误删源文件** | **VFS 内核级 `EROFS` 强拦截** | **删除链接仅 `nlink - 1`，原件无损** | 独立 | 易因权限误删 |
-| **防目标用户原地改坏源文件** | **内核级禁止写入** | 共用物理块（配合目标共享 RO 或可选 `chmod a-w`） | 独立 | 同源文件 |
-| **SMB / File Station / TV 兼容** | **100% 原生透明** | **100% 原生透明** | 兼容 | 常被跨共享拦截 |
-| **是否允许跨存储卷** | 原则允许（推荐同卷） | **严格限定同 `st_dev`** | 允许 | 允许 |
+1. **绝不会偷偷删丢原件**：核心主库路径可以加入“原件保护区”彻底禁止删除；取消分享时强制要求至少留存 1 份原件（`分身数 >= 2`）；支持先“预演看效果”再执行。
+2. **绝不越界乱碰系统文件**：后台严格锁定在你设置的硬盘范围之内，系统自动拦截各种路径跳转，连隐私关键词目录（如 `个人照片`、`敏感凭证`、`Private`）也会强拦截或弹窗二次确认。
+3. **绝不打扰硬盘休眠、不触发威联通安全红字**：后台绝不定时扫描数据盘；在威联通上绝不改动敏感的 `autorun.sh`，不会触发安全中心告警，且自带关机防卡死保护。
+4. **完全本地离线，隐私 0 上传**：整个网页面板打包在单个程序里，断网局域网也能毫秒级秒开，不连任何外部统计或 CDN。
 
 ---
 
-## 核心安全与 QTS 避坑设计
+## 遇到问题 / 提建议 / 开发者构建
 
-- **严格保护机械硬盘休眠**：后端无任何后台定时器扫盘。自愈守护仅读取纯内存 `/proc/mounts`（精确匹配 `ro` 标志，不被 `errors=remount-ro` 误导），所有目录树与 `inode` 反查仅在点击界面时按需触发。
-- **不触碰 `autorun.sh`**：使用 `/etc/config/crontab` + `/etc/rcK.d/K01zerolink_bind_umount`，规避威联通 Security Center 告警并防止关机卷卸载 `target is busy`。
-- **多重防误删与路径沙箱**：
-  - 首次启动强制设置 **Argon2id** 密码 + `HttpOnly` Cookie + IP 登录失败锁定；
-  - 严格 `realpath` 路径白名单沙箱（拦截 `../`、兄弟前缀碰撞、Symlink 逃逸、空 Allowlist 默认 Fail-Closed）；
-  - `SafeUnlink` 强制校验 `nlink >= 2`、主库保护根目录与 Bind Mount 子树排除，杜绝误删最后一份物理数据。
-
----
-
-## 从源码构建
-
-```bash
-go vet ./...
-go test -v -count=1 ./...
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/zerolink ./cmd/zerolink
-
-# 启动便携体验模式（无需手动写配置）
-./bin/zerolink demo --port 8780
-```
-
-## 参与贡献与安全反馈
-
-- 遇到任何 NAS 机型适配问题或有新想法，欢迎直接提交 [**GitHub Issue**](https://github.com/HXHXXYXH/zerolink-nas/issues/new/choose)；
-- 开发与提交流程请参考 [CONTRIBUTING.md](./CONTRIBUTING.md)；
-- 安全漏洞披露请参考 [SECURITY.md](./SECURITY.md)。
+- **任何问题都欢迎直接提 [GitHub Issue](https://github.com/HXHXXYXH/zerolink-nas/issues/new/choose)**（不用担心不懂技术，截图+大白话描述你的 NAS 品牌和遇到的问题就行！）；
+- 开发者从源码编译与运行便携体验模式：
+  ```bash
+  go vet ./...
+  go test -v -count=1 ./...
+  CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/zerolink ./cmd/zerolink
+  ./bin/zerolink demo --port 8780
+  ```
+- 贡献指南请看 [CONTRIBUTING.md](./CONTRIBUTING.md)，安全漏洞披露请看 [SECURITY.md](./SECURITY.md)。
 
 ## License
 

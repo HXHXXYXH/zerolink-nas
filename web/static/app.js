@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const { t, applyDOM, toggleLang } = window.ZeroLinkI18n;
+  const { t, applyDOM, toggleLang, getLang } = window.ZeroLinkI18n;
 
   const state = {
     view: "dashboard",
@@ -240,12 +240,18 @@
       ]);
       state.config = cfg;
       $("sidebar-version").textContent = `v${health.version || "0.1.0"}`;
-      $("sidebar-mode-badge").textContent = cfg.bind_mount_mode || "host_helper";
+      updateSidebarModeBadge();
       initHardLinkRootsAndPresets();
       switchView("dashboard");
     } catch (err) {
       toast(err.message, "error");
     }
+  }
+
+  function updateSidebarModeBadge() {
+    const mode = state.config?.bind_mount_mode || "host_helper";
+    $("sidebar-mode-badge").textContent =
+      mode === "native" ? t("sidebar.modeNative") : t("sidebar.modeHostHelper");
   }
 
   function switchView(viewName) {
@@ -284,9 +290,13 @@
   }
 
   function rerenderCurrentView() {
+    updateSidebarModeBadge();
     if (state.dashboard) renderDashboard();
     renderHLPresets();
     renderHLEntries();
+    if (state.hlCurrentDevID) {
+      $("hl-src-dev-badge").textContent = t("hl.devBadge", { dev: state.hlCurrentDevID });
+    }
     if (state.hlLastResult) renderHLResult(state.hlLastResult);
     if (state.inodeResult) renderInodeResult(state.inodeResult);
     if (state.mountsData) renderMounts();
@@ -294,6 +304,42 @@
     if (state.config) renderSandboxCard();
     if (state.abeData) renderABE();
     if (state.auditEvents.length) renderFullAudit();
+  }
+
+  function fmtActionLabel(action) {
+    const key = `action.${action}`;
+    const label = t(key);
+    return label === key ? action : label;
+  }
+
+  function fmtBackendMsg(msg) {
+    if (!msg || getLang() !== "zh-CN") return msg || "";
+    const s = String(msg);
+    if (s.includes("dry-run: ready to create hard link")) return "预演正常：可以零空间分享到该位置";
+    if (s.includes("hard link created with read-only protection")) return "分享成功（已锁定只读，占 0 字节）";
+    if (s.includes("hard link created")) return "分享成功（额外占用 0 字节）";
+    if (s.includes("target already exists")) return "目标已有同名文件，已按规则跳过";
+    if (s.includes("same inode")) return "目标已是同一份文件的分身，无需重复操作";
+    if (s.includes("protected primary source root")) return "位于主库原件保护区，禁止删除";
+    if (s.includes("sole remaining copy")) return "只剩最后 1 份原件，禁止删除";
+    if (s.includes("pure-memory /proc/mounts check")) return "自动巡检正常：全部只读共享已生效，未唤醒硬盘";
+    if (s.startsWith("logged in from ")) return "已安全登录（来源：" + s.slice(15) + "）";
+    if (s.includes("SMB Access-Based Share Enumeration (ABE) is active")) {
+      return "体检通过：所有共享文件夹均已开启“无权自动隐藏”，电视和访客看不到私人文件夹。";
+    }
+    if (s.includes("Enable `access based share enum = yes`")) {
+      return "建议在 [global] 中开启 access based share enum = yes，让没有权限的账号彻底看不到私人共享文件夹。";
+    }
+    if (s.includes("smb.conf is not readable")) {
+      return "当前环境未读取到系统 smb.conf（在电脑本地试玩或未挂载系统配置时属于正常现象）。";
+    }
+    if (s.includes("To inspect live QTS SMB ABE")) {
+      return "正式装在 NAS 上后，会自动读取并体检你的真实共享隐身配置。";
+    }
+    if (s.includes("chmod a-w updates permissions on the shared inode")) {
+      return "提示：已启用只读锁定，原文件和分身共用同一份权限；若目标共享本身已设只读，可关闭此项。";
+    }
+    return s;
   }
 
   // ==================== VIEW 1: DASHBOARD ====================
@@ -334,8 +380,8 @@
     hkState.textContent = hooksOk ? t("dashboard.hooksOk") : t("dashboard.hooksWarn");
     hkState.className = `kpi-value kpi-value-sm ${hooksOk ? "text-emerald" : "text-amber"}`;
     $("kpi-hooks-detail").textContent = t("dashboard.hooksDetail", {
-      cron: hooks.ensure_cron_configured ? "OK" : "--",
-      rc: hooks.shutdown_hook_found ? "OK" : "--",
+      cron: hooks.ensure_cron_configured ? (getLang() === "zh-CN" ? "正常" : "OK") : "--",
+      rc: hooks.shutdown_hook_found ? (getLang() === "zh-CN" ? "正常" : "OK") : "--",
     });
 
     // Volumes
@@ -354,7 +400,7 @@
               <div class="volume-head">
                 <div>
                   <div class="mono" style="font-weight:700;word-break:break-all">${esc(v.path)}</div>
-                  <div class="muted text-xs mono">st_dev: ${esc(v.dev_id)}</div>
+                  <div class="muted text-xs">${esc(t("dashboard.volPartition", { dev: v.dev_id }))}</div>
                 </div>
                 <span class="badge ${v.warning_high ? "badge-rose" : "badge-cyan"}">${pct.toFixed(1)}%</span>
               </div>
@@ -384,12 +430,12 @@
             <tr>
               <td class="mono text-xs">${esc(fmtTime(ev.timestamp))}</td>
               <td>
-                <span class="mono text-xs">${esc(ev.action)}</span>
-                ${ev.dry_run ? `<span class="badge badge-amber" style="margin-left:4px">Dry-Run</span>` : ""}
+                <span class="text-xs" style="font-weight:600">${esc(fmtActionLabel(ev.action))}</span>
+                ${ev.dry_run ? `<span class="badge badge-amber" style="margin-left:4px">${getLang() === "zh-CN" ? "仅预演" : "Preview"}</span>` : ""}
               </td>
               <td class="mono text-xs path-cell">${esc(pathTxt)}</td>
               <td>${renderStatusPill(ev.status)}</td>
-              <td class="text-xs muted">${esc(ev.message || "")}</td>
+              <td class="text-xs muted">${esc(fmtBackendMsg(ev.message || ""))}</td>
             </tr>`;
         })
         .join("");
@@ -398,13 +444,15 @@
 
   function renderStatusPill(status) {
     const s = String(status || "");
+    const key = `status.${s}`;
+    const label = t(key) === key ? s : t(key);
     if (s === "ok" || s === "created" || s === "idempotent") {
-      return `<span class="badge badge-emerald">${esc(s)}</span>`;
+      return `<span class="badge badge-emerald">${esc(label)}</span>`;
     }
     if (s === "planned" || s === "skipped" || s === "warning") {
-      return `<span class="badge badge-amber">${esc(s)}</span>`;
+      return `<span class="badge badge-amber">${esc(label)}</span>`;
     }
-    return `<span class="badge badge-rose">${esc(s)}</span>`;
+    return `<span class="badge badge-rose">${esc(label)}</span>`;
   }
 
   // ==================== VIEW 2: HARD LINK STUDIO ====================
@@ -462,7 +510,7 @@
       state.hlSeparator = data.separator || "/";
       state.hlCurrentDevID = data.dev_id || 0;
       state.hlEntries = data.entries || [];
-      $("hl-src-dev-badge").textContent = `st_dev: ${state.hlCurrentDevID}`;
+      $("hl-src-dev-badge").textContent = t("hl.devBadge", { dev: state.hlCurrentDevID });
       $("hl-up-btn").disabled = !state.hlParentPath;
       $("hl-filter-input").value = "";
       renderHLBreadcrumbs();
@@ -711,17 +759,17 @@
 
     const badges = [];
     if (res.dry_run) {
-      badges.push(`<span class="badge badge-amber">Planned: ${res.planned_count}</span>`);
+      badges.push(`<span class="badge badge-amber">${esc(t("hl.badgePlanned", { n: res.planned_count }))}</span>`);
     } else {
-      badges.push(`<span class="badge badge-emerald">Created: ${res.created_count}</span>`);
+      badges.push(`<span class="badge badge-emerald">${esc(t("hl.badgeCreated", { n: res.created_count }))}</span>`);
     }
-    if (res.skipped_count > 0) badges.push(`<span class="badge badge-neutral">Skipped: ${res.skipped_count}</span>`);
-    if (res.error_count > 0) badges.push(`<span class="badge badge-rose">Errors: ${res.error_count}</span>`);
+    if (res.skipped_count > 0) badges.push(`<span class="badge badge-neutral">${esc(t("hl.badgeSkipped", { n: res.skipped_count }))}</span>`);
+    if (res.error_count > 0) badges.push(`<span class="badge badge-rose">${esc(t("hl.badgeErrors", { n: res.error_count }))}</span>`);
     $("hl-result-badges").innerHTML = badges.join("");
 
     const caveat = $("hl-result-caveat");
     if (res.readonly_caveat) {
-      caveat.textContent = res.readonly_caveat;
+      caveat.textContent = fmtBackendMsg(res.readonly_caveat);
       caveat.classList.remove("hidden");
     } else {
       caveat.classList.add("hidden");
@@ -734,7 +782,7 @@
         <td>${renderStatusPill(it.status)}</td>
         <td class="mono path-cell">${esc(it.source_path)}</td>
         <td class="mono path-cell">${esc(it.target_path || "--")}</td>
-        <td class="muted">${esc(it.message || "")}</td>
+        <td class="muted">${esc(fmtBackendMsg(it.message || ""))}</td>
       </tr>`
       )
       .join("");
@@ -827,7 +875,7 @@
                <svg class="icon icon-sm"><use href="#ic-trash"/></svg>
                <span>${esc(t("inode.unlinkBtn"))}</span>
              </button>`
-          : `<span class="muted text-xs">${esc(peer.reason || "--")}</span>`;
+          : `<span class="muted text-xs">${esc(fmtBackendMsg(peer.reason || "--"))}</span>`;
 
         return `
           <tr>
@@ -908,12 +956,14 @@
     body.innerHTML = rules
       .map((r) => {
         let statePill = `<span class="badge badge-amber">${esc(t("mounts.stateUnmounted"))}</span>`;
+        let stateHint = "";
         if (r.state === "mounted_ro") {
           statePill = `<span class="badge badge-emerald">${esc(t("mounts.stateRO"))}</span>`;
+          stateHint = t("mounts.stateROHint");
         } else if (r.state === "warning_rw") {
           statePill = `<span class="badge badge-rose">${esc(t("mounts.stateRW"))}</span>`;
+          stateHint = t("mounts.stateRWHint");
         }
-        const opts = (r.options || []).slice(0, 4).join(",");
         return `
           <tr>
             <td>
@@ -926,7 +976,7 @@
             <td class="mono text-xs path-cell">${esc(r.target)}</td>
             <td>
               <div>${statePill}</div>
-              ${opts ? `<div class="mono text-xs muted" style="margin-top:2px">${esc(opts)}</div>` : ""}
+              ${stateHint ? `<div class="text-xs muted" style="margin-top:3px">${esc(stateHint)}</div>` : ""}
             </td>
             <td>
               <div class="btn-group">
@@ -1233,6 +1283,7 @@
     const rep = state.abeData;
     if (!rep) return;
 
+    const isZh = getLang() === "zh-CN";
     const shareTable =
       rep.shares && rep.shares.length
         ? `
@@ -1240,12 +1291,12 @@
         <table class="data-table data-table-compact">
           <thead>
             <tr>
-              <th>Share</th>
-              <th>Path</th>
-              <th>ABE</th>
-              <th>Read Only</th>
-              <th>Guest OK</th>
-              <th>Invalid Users</th>
+              <th>${esc(t("sec.abeColShare"))}</th>
+              <th>${esc(t("sec.abeColPath"))}</th>
+              <th>${esc(t("sec.abeColHide"))}</th>
+              <th>${esc(t("sec.abeColPerm"))}</th>
+              <th>${esc(t("sec.abeColGuest"))}</th>
+              <th>${esc(t("sec.abeColBlock"))}</th>
             </tr>
           </thead>
           <tbody>
@@ -1255,10 +1306,10 @@
               <tr>
                 <td class="mono" style="font-weight:700">${esc(s.name)}</td>
                 <td class="mono text-xs muted">${esc(s.path || "--")}</td>
-                <td><span class="badge ${s.access_based_share_enum ? "badge-emerald" : "badge-amber"}">${s.access_based_share_enum ? "ON" : "OFF"}</span></td>
-                <td><span class="badge ${s.read_only ? "badge-cyan" : "badge-neutral"}">${s.read_only ? "RO" : "RW"}</span></td>
-                <td><span class="badge ${s.guest_ok ? "badge-rose" : "badge-neutral"}">${s.guest_ok ? "YES" : "NO"}</span></td>
-                <td><span class="badge ${s.has_invalid_users ? "badge-emerald" : "badge-neutral"}">${s.has_invalid_users ? "Configured" : "--"}</span></td>
+                <td><span class="badge ${s.access_based_share_enum ? "badge-emerald" : "badge-amber"}">${s.access_based_share_enum ? (isZh ? "已隐藏" : "ON") : (isZh ? "未隐藏" : "OFF")}</span></td>
+                <td><span class="badge ${s.read_only ? "badge-cyan" : "badge-neutral"}">${s.read_only ? (isZh ? "仅只读" : "RO") : (isZh ? "可读写" : "RW")}</span></td>
+                <td><span class="badge ${s.guest_ok ? "badge-rose" : "badge-neutral"}">${s.guest_ok ? (isZh ? "允许" : "YES") : (isZh ? "禁止" : "NO")}</span></td>
+                <td><span class="badge ${s.has_invalid_users ? "badge-emerald" : "badge-neutral"}">${s.has_invalid_users ? (isZh ? "已设置" : "Configured") : "--"}</span></td>
               </tr>`
               )
               .join("")}
@@ -1275,7 +1326,7 @@
         <span class="mono text-xs muted">${esc(rep.smb_conf_path || "/etc/config/smb.conf")}</span>
       </div>
       <div class="stack-sm">
-        ${(rep.recommendations || []).map((r) => `<div class="callout callout-info text-xs">${esc(r)}</div>`).join("")}
+        ${(rep.recommendations || []).map((r) => `<div class="callout callout-info text-xs">${esc(fmtBackendMsg(r))}</div>`).join("")}
       </div>
       ${shareTable}
       <div>
@@ -1320,11 +1371,11 @@
         (ev) => `
       <tr>
         <td class="mono text-xs">${esc(fmtTime(ev.timestamp))}</td>
-        <td class="mono text-xs">${esc(ev.action)}${ev.dry_run ? ` <span class="badge badge-amber">Dry-Run</span>` : ""}</td>
+        <td class="text-xs" style="font-weight:600">${esc(fmtActionLabel(ev.action))}${ev.dry_run ? ` <span class="badge badge-amber">${getLang() === "zh-CN" ? "仅预演" : "Preview"}</span>` : ""}</td>
         <td class="text-xs">${esc(ev.actor || "--")}</td>
         <td class="mono text-xs path-cell">${esc(ev.target_path || ev.source_path || "--")}</td>
         <td>${renderStatusPill(ev.status)}</td>
-        <td class="text-xs muted">${esc(ev.message || "")}</td>
+        <td class="text-xs muted">${esc(fmtBackendMsg(ev.message || ""))}</td>
       </tr>`
       )
       .join("");
