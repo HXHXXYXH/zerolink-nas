@@ -1,0 +1,29 @@
+# QNAP QDK2 package lifecycle routines for ZeroLink-NAS
+# Preserves user configuration and mounts.conf across QPKG upgrades.
+
+PKG_PRE_INSTALL() {
+    :
+}
+
+PKG_MAIN_INSTALL() {
+    :
+}
+
+PKG_POST_INSTALL() {
+    if [ -n "${SYS_QPKG_DIR:-}" ]; then
+        chmod 755 "${SYS_QPKG_DIR}/ZeroLinkNAS.sh" 2>/dev/null || true
+        chmod 755 "${SYS_QPKG_DIR}/zerolink" 2>/dev/null || true
+        chmod 755 "${SYS_QPKG_DIR}/zerolink-host-helper.sh" 2>/dev/null || true
+    fi
+}
+
+PKG_PRE_REMOVE() {
+    if [ -n "${SYS_QPKG_DIR:-}" ] && [ -x "${SYS_QPKG_DIR}/ZeroLinkNAS.sh" ]; then
+        "${SYS_QPKG_DIR}/ZeroLinkNAS.sh" stop >/dev/null 2>&1 || true
+    fi
+    rm -f /etc/rcK.d/K01zerolink_bind_umount 2>/dev/null || true
+}
+
+PKG_POST_REMOVE() {
+    :
+}

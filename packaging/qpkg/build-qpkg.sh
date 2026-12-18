@@ -39,6 +39,7 @@ build_arch() {
     mkdir -p "${stage}/shared" "${stage}/icons" "${stage}/${qnap_arch}"
 
     cp "${QPKG_SRC}/qpkg.cfg" "${stage}/qpkg.cfg"
+    cp "${QPKG_SRC}/package_routines" "${stage}/package_routines"
     sed -i "s/^QPKG_VER=.*/QPKG_VER=\"${VERSION_CLEAN}\"/" "${stage}/qpkg.cfg"
 
     cp "${QPKG_SRC}/shared/ZeroLinkNAS.sh" "${stage}/shared/ZeroLinkNAS.sh"
