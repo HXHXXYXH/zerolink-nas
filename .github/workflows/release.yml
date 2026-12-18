@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
 
       - name: Resolve Version
         id: ver
@@ -74,6 +76,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -91,21 +95,56 @@ jobs:
       - name: Run Unit Tests Before Packaging
         run: go test -race -count=1 ./...
 
-      - name: Build Standalone Linux Tarballs
+      - name: Build Standalone Linux Tarballs & Cross-Platform Portable Demo Packs
         run: |
           VER="${{ steps.ver.outputs.clean }}"
           SHORT_SHA="${GITHUB_SHA:0:7}"
           mkdir -p dist
+
+          # 1. Standalone Linux server tarballs (amd64 & arm64)
           for ARCH in amd64 arm64; do
             STAGE="dist/zerolink_${VER}_linux_${ARCH}"
             mkdir -p "$STAGE"
             CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -trimpath \
               -ldflags="-s -w -X main.version=${VER} -X main.commit=${SHORT_SHA}" \
               -o "${STAGE}/zerolink" ./cmd/zerolink
-            cp configs/config.example.json configs/mounts.conf.example scripts/zerolink-host-helper.sh LICENSE README.md "$STAGE/"
+            cp configs/config.example.json configs/mounts.conf.example scripts/zerolink-host-helper.sh scripts/install.sh LICENSE README.md "$STAGE/"
             tar -czf "dist/zerolink_${VER}_linux_${ARCH}.tar.gz" -C dist "zerolink_${VER}_linux_${ARCH}"
             rm -rf "$STAGE"
           done
+
+          # 2. Portable Sandbox Demo Pack — Windows (amd64, double-click .bat)
+          WIN_STAGE="dist/ZeroLink-NAS_${VER}_Portable_Demo_Windows_amd64"
+          mkdir -p "$WIN_STAGE"
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath \
+            -ldflags="-s -w -X main.version=${VER} -X main.commit=${SHORT_SHA}" \
+            -o "${WIN_STAGE}/zerolink.exe" ./cmd/zerolink
+          printf '@echo off\r\nchcp 65001 >nul\r\ncd /d "%%~dp0"\r\nzerolink.exe demo --port 8780 --open\r\npause\r\n' > "${WIN_STAGE}/Start_Demo_双击启动体验.bat"
+          printf 'ZeroLink-NAS Portable Sandbox Demo (Windows)\r\n============================================\r\n1. Double-click Start_Demo_双击启动体验.bat\r\n2. Browser opens http://127.0.0.1:8780 automatically\r\n3. Demo Login: admin / ZeroLinkDemo2026\r\n4. 100%% isolated inside ./zerolink-demo-workspace — zero risk to your files!\r\n' > "${WIN_STAGE}/README_DEMO.txt"
+          (cd dist && zip -rq "ZeroLink-NAS_${VER}_Portable_Demo_Windows_amd64.zip" "ZeroLink-NAS_${VER}_Portable_Demo_Windows_amd64")
+          rm -rf "$WIN_STAGE"
+
+          # 3. Portable Sandbox Demo Pack — Linux (amd64)
+          LIN_STAGE="dist/ZeroLink-NAS_${VER}_Portable_Demo_Linux_amd64"
+          mkdir -p "$LIN_STAGE"
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
+            -ldflags="-s -w -X main.version=${VER} -X main.commit=${SHORT_SHA}" \
+            -o "${LIN_STAGE}/zerolink" ./cmd/zerolink
+          printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./zerolink demo --port 8780 "$@"\n' > "${LIN_STAGE}/start-demo.sh"
+          chmod +x "${LIN_STAGE}/zerolink" "${LIN_STAGE}/start-demo.sh"
+          tar -czf "dist/ZeroLink-NAS_${VER}_Portable_Demo_Linux_amd64.tar.gz" -C dist "ZeroLink-NAS_${VER}_Portable_Demo_Linux_amd64"
+          rm -rf "$LIN_STAGE"
+
+          # 4. Portable Sandbox Demo Pack — macOS Apple Silicon (arm64, double-click .command)
+          MAC_STAGE="dist/ZeroLink-NAS_${VER}_Portable_Demo_macOS_arm64"
+          mkdir -p "$MAC_STAGE"
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath \
+            -ldflags="-s -w -X main.version=${VER} -X main.commit=${SHORT_SHA}" \
+            -o "${MAC_STAGE}/zerolink" ./cmd/zerolink
+          printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./zerolink demo --port 8780 --open\n' > "${MAC_STAGE}/Start_Demo.command"
+          chmod +x "${MAC_STAGE}/zerolink" "${MAC_STAGE}/Start_Demo.command"
+          tar -czf "dist/ZeroLink-NAS_${VER}_Portable_Demo_macOS_arm64.tar.gz" -C dist "ZeroLink-NAS_${VER}_Portable_Demo_macOS_arm64"
+          rm -rf "$MAC_STAGE"
 
       - name: Install Official QNAP QDK2 (qbuild)
         run: |
@@ -125,9 +164,10 @@ jobs:
       - name: Generate Release Checksums
         run: |
           cp scripts/zerolink-host-helper.sh dist/zerolink-host-helper.sh
+          cp scripts/install.sh dist/install.sh
           cd dist
           rm -f SHA256SUMS.qpkg.txt
-          sha256sum *.qpkg *.tar.gz zerolink-host-helper.sh > SHA256SUMS.txt
+          sha256sum *.qpkg *.tar.gz *.zip zerolink-host-helper.sh install.sh > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish GitHub Release
@@ -138,5 +178,7 @@ jobs:
           files: |
             dist/*.qpkg
             dist/*.tar.gz
+            dist/*.zip
             dist/zerolink-host-helper.sh
+            dist/install.sh
             dist/SHA256SUMS.txt

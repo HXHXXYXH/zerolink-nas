@@ -34,6 +34,12 @@ func main() {
 		case "version", "-v", "--version":
 			fmt.Printf("zerolink-nas %s (%s) %s/%s\n", version, commit, runtime.GOOS, runtime.GOARCH)
 			return
+		case "demo":
+			if err := runDemo(os.Args[2:]); err != nil {
+				fmt.Fprintf(os.Stderr, "demo error: %v\n", err)
+				os.Exit(1)
+			}
+			return
 		case "mount-ensure":
 			if err := runMountEnsure(os.Args[2:]); err != nil {
 				fmt.Fprintf(os.Stderr, "mount-ensure failed: %v\n", err)

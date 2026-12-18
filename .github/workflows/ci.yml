@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -31,7 +33,7 @@ jobs:
 
       - name: ShellCheck QTS & Helper Scripts
         run: |
-          shellcheck -s sh scripts/zerolink-host-helper.sh packaging/qpkg/shared/ZeroLinkNAS.sh
+          shellcheck -s sh scripts/zerolink-host-helper.sh scripts/install.sh packaging/qpkg/shared/ZeroLinkNAS.sh
           shellcheck -s bash packaging/qpkg/build-qpkg.sh
 
       - name: Cross-Compile Static Binaries (linux/amd64 & linux/arm64)
@@ -47,6 +49,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -63,6 +67,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3

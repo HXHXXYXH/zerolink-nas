@@ -804,6 +804,12 @@ html, body {
   flex-wrap: wrap;
   gap: 6px;
 }
+.chip-list .badge {
+  white-space: normal;
+  word-break: break-all;
+  text-align: left;
+  border-radius: 8px;
+}
 
 /* ==================== MODAL & TOASTS ==================== */
 .modal-overlay {

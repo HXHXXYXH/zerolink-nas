@@ -2,9 +2,10 @@
 
 # ZeroLink-NAS
 
-**Zero-Extra-Storage Hard Link & Kernel Read-Only Bind Mount Web GUI for QNAP QTS and Linux NAS**
+**Zero-Extra-Storage Hard Link & Kernel Read-Only Bind Mount Web GUI for QNAP QTS & Linux NAS**
 
-~7.5 MB Single Static Binary · **100% Offline Zero-CDN UI** · **HDD Hibernation Safe** · **Docker + Native `.qpkg`**
+Deeply optimized for **QNAP QTS**, compatible with **Synology DSM / fnOS / UGREEN UGOS / TrueNAS / Unraid / Linux**
+**~8 MB Single Binary** · **100% Offline Zero-CDN UI** · **HDD Hibernation Safe** · **Portable Sandbox Demo**
 
 [简体中文](./README.md) | [English](./README_EN.md)
 
@@ -15,53 +16,108 @@
 [![Docker Multi-Arch](https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-2496ED.svg)](https://github.com/HXHXXYXH/zerolink-nas/pkgs/container/zerolink-nas)
 [![QNAP QPKG](https://img.shields.io/badge/QNAP-Native%20.qpkg-10b981.svg)](https://github.com/HXHXXYXH/zerolink-nas/releases)
 
+<br />
+
+<img src="./docs/screenshots/06-light-theme-en.png" alt="ZeroLink-NAS Dashboard (Light English)" width="96%" />
+
 </div>
 
 ---
 
-## Overview
+## Screenshots (100% Offline Zero-CDN · Dark & Light Themes · Bilingual)
 
-**ZeroLink-NAS** solves a classic NAS dilemma: **sharing subsets of a single master data volume across multiple accounts (family, team, smart TV / Emby / Jellyfin, PT seeding) with zero duplicate storage and kernel-enforced safety against accidental deletion or modification.**
-
-Instead of doubling disk consumption via copies or risking fragile symlinks blocked by SMB/File Station, ZeroLink-NAS provides a clean, offline-first Web UI uniting two Linux storage primitives:
-
-1. **Engine A — Kernel Read-Only Bind Mounts (`mount --bind` + `mount -o remount,ro,bind`)**: Ideal for long-term live folder sharing (movies, courses, software). New files appear instantaneously with kernel `EROFS` write/delete protection and 0 extra bytes.
-2. **Engine B — Same-Volume POSIX Hard Links (`os.Link` / `cp -al` semantics)**: Ideal for cherry-picking individual files from private directories or organizing PT seeding libraries with 0 extra bytes, strict `st_dev` validation, Dry-Run preview, optional `chmod a-w` protection, and on-demand **Inode Inspector + Safe Unlink**.
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Dark Dashboard (Volumes, RO Mounts, Hooks &amp; Audit)</strong><br />
+      <img src="./docs/screenshots/01-dashboard.png" alt="Dark Dashboard" />
+    </td>
+    <td width="50%">
+      <strong>Dual-Pane Hard Link Studio (st_dev Check + Dry-Run)</strong><br />
+      <img src="./docs/screenshots/02-hardlink-studio.png" alt="Hard Link Studio" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Inode Peer Inspector &amp; Guarded Safe Unlink</strong><br />
+      <img src="./docs/screenshots/03-inode-inspector.png" alt="Inode Inspector" />
+    </td>
+    <td width="50%">
+      <strong>Read-Only Bind Mount Manager &amp; QTS Hook Health</strong><br />
+      <img src="./docs/screenshots/04-mount-manager.png" alt="Bind Mount Manager" />
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Key Capabilities
+## Quick Start: 4 Frictionless Ways to Try or Install
 
-- **Dashboard**: On-demand storage volume watermarks (`>= 90%` warning), live `Mounted (RO)` / `Warning: RW!` / `Unmounted` counts, cumulative hard-link counter, QTS boot/shutdown hook health, and recent audit trail.
-- **Dual-Pane Hard Link Studio**: Single-level lazy source explorer (never polls HDDs in the background), live `st_dev` same-volume check, clickable `nlink > 1` shared badges, Dry-Run preview, `chmod a-w` toggle, conflict policies (`skip` / `rename` / `overwrite_same_inode`), and `flat` vs `preserve_tree` modes.
-- **Inode Inspector & Safe Unlink**: On-demand same-volume peer discovery (instant zero-scan fast path when `nlink == 1`; automatically skips active read-only bind-mount subtrees). `SafeUnlink` strictly guards `nlink >= 2`, protected master roots, and live `(dev, inode)` matching.
-- **Bind Mount Manager**: Visual editor for `SRC|DST` `mounts.conf` (with `#DISABLED#` toggle compatibility), cross-referenced live against pure-memory `/proc/mounts` (accurate octal unescaping & exact `ro` token parsing immune to `errors=remount-ro`).
-- **Security & SMB ABE Helper**: First-boot admin setup (**Argon2id** + `HttpOnly` cookie + per-IP brute-force lockout), strict `realpath` allowlist sandbox, privacy blacklist guardrails, and read-only `smb.conf` Access-Based Share Enumeration (ABE) audit with safe QTS restart snippet.
+### Option 0: Risk-Free Portable Sandbox Demo (10 Seconds, Zero NAS Risk!)
+
+Want to test every feature (real hard links, Dry-Run, Inode Inspector, privacy guardrails, Bind Mount status, SMB ABE audit) on your desktop before touching your production NAS?
+
+1. Download the Portable Demo Pack from [**GitHub Releases**](https://github.com/HXHXXYXH/zerolink-nas/releases):
+   - **Windows**: `ZeroLink-NAS_<version>_Portable_Demo_Windows_amd64.zip` → double-click **`Start_Demo_双击启动体验.bat`**
+   - **macOS (Apple Silicon)**: `ZeroLink-NAS_<version>_Portable_Demo_macOS_arm64.tar.gz` → double-click **`Start_Demo.command`**
+   - **Linux**: `ZeroLink-NAS_<version>_Portable_Demo_Linux_amd64.tar.gz` → run `./start-demo.sh`
+2. Your browser opens `http://127.0.0.1:8780` automatically (`admin` / `ZeroLinkDemo2026`). Everything stays strictly isolated inside `./zerolink-demo-workspace`.
+3. Or launch a one-line Linux sandbox demo directly:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/HXHXXYXH/zerolink-nas/main/scripts/install.sh | sh -s -- --mode demo
+   ```
 
 ---
 
-## Quick Deployment
-
-### Option 1: Docker Compose (Recommended Non-Privileged Host Helper Mode)
-
-Runs **without `privileged` or `SYS_ADMIN`**:
+### Option 1: One-Line Installer (Auto-Detects QNAP / Synology / fnOS / Linux)
 
 ```bash
-mkdir -p /share/CACHEDEV2_DATA/zerolink
-cp configs/config.docker.example.json /share/CACHEDEV2_DATA/zerolink/config.json
-cp configs/mounts.conf.example /share/CACHEDEV2_DATA/zerolink/mounts.conf
-cp scripts/zerolink-host-helper.sh /share/CACHEDEV2_DATA/zerolink/zerolink-host-helper.sh
-chmod +x /share/CACHEDEV2_DATA/zerolink/zerolink-host-helper.sh
-
-docker compose up -d
-sh /share/CACHEDEV2_DATA/zerolink/zerolink-host-helper.sh install-hooks
+curl -fsSL https://raw.githubusercontent.com/HXHXXYXH/zerolink-nas/main/scripts/install.sh | sh
 ```
 
-Open `http://<NAS-IP>:8780` to complete first-boot admin setup. For direct container bind propagation (`rshared` + `SYS_ADMIN`), see [`docker-compose.rshared.yml`](./docker-compose.rshared.yml).
+Automatically detects your NAS OS, volume root (`/share/CACHEDEV1_DATA`, `/volume1`, `/vol1`, `/mnt`), CPU architecture (`amd64`/`arm64`), and Docker binary, generates a non-privileged `docker-compose.yml` + `config.json` + `zerolink-host-helper.sh`, and starts the Web UI on port `8780`.
 
-**Popular NAS Volume Paths (`allowlist_roots` & Docker bind mount):**
+- Custom volume / port: `... | sh -s -- --mode docker --volume /volume1 --port 8780`
+- Standalone static binary (no Docker): `... | sh -s -- --mode binary`
+- Enable host-side read-only bind mounts & QTS shutdown hooks:
+  ```bash
+  sh /share/CACHEDEV2_DATA/zerolink/zerolink-host-helper.sh install-hooks
+  ```
 
-| NAS / OS | Typical Volume Root | Recommended Package |
+---
+
+### Option 2: AI-Assisted Deployment Prompt (Copy & Paste to Any AI Assistant)
+
+Fill in the `[brackets]` and paste into Antigravity, ChatGPT, Claude, or DeepSeek to get an exact config tailored to your NAS:
+
+```text
+Please help me deploy ZeroLink-NAS (https://github.com/HXHXXYXH/zerolink-nas) on my NAS.
+My environment:
+1. NAS OS & model: [e.g. QNAP QTS 5.2 / Synology DSM 7.2 / fnOS / TrueNAS Scale / Debian]
+2. CPU architecture: [x86_64 or arm64]
+3. Preferred mode: [Docker Compose Host Helper / Native QNAP .qpkg / Standalone Binary]
+4. Data volume root: [e.g. /share/CACHEDEV1_DATA or /volume1 or /vol1]
+5. Protected master source directory: [e.g. /share/CACHEDEV1_DATA/MainLibrary]
+6. Subdirectories to bind-mount read-only: [e.g. Movies -> MediaTV/Movies, Courses -> Shared/Courses]
+7. Private directories to strictly isolate: [e.g. Private, PersonalPhotos, Credentials]
+
+Please generate a ready-to-use config.json, mounts.conf (SRC|DST format), and docker-compose.yml,
+along with step-by-step verification commands (using Dry-Run first before creating hard links).
+```
+
+---
+
+### Option 3: Native QNAP `.qpkg` (App Center, Zero Docker Dependency)
+
+1. Download `ZeroLinkNAS_<version>_x86_64.qpkg` or `ZeroLinkNAS_<version>_arm_64.qpkg` from [**GitHub Releases**](https://github.com/HXHXXYXH/zerolink-nas/releases).
+2. Install via QTS **App Center → Install Manually**.
+3. Open **ZeroLink-NAS** on port `8780` (runs natively in host Mount Namespace with zero Container Station requirement).
+
+---
+
+## Popular NAS Volume Paths
+
+| NAS / OS | Typical Volume Root | Recommended Delivery |
 |---|---|---|
 | **QNAP QTS / QuTS hero** | `/share/CACHEDEV1_DATA` | Native `.qpkg` or Docker Host Helper |
 | **Synology DSM** | `/volume1` | Docker (Host Helper / `rshared`) |
@@ -69,34 +125,26 @@ Open `http://<NAS-IP>:8780` to complete first-boot admin setup. For direct conta
 | **UGREEN UGOS Pro** | `/volume1` | Docker (Host Helper / `rshared`) |
 | **TrueNAS Scale / Unraid / Linux** | `/mnt/<pool>` or `/mnt/user` | Docker or Standalone Binary |
 
-### Option 2: Native QNAP `.qpkg` (App Center, Zero Container Dependency)
+---
 
-1. Download `ZeroLinkNAS_<version>_x86_64.qpkg` or `ZeroLinkNAS_<version>_arm_64.qpkg` from **GitHub Releases**.
-2. Install via QTS **App Center → Install Manually**.
-3. Open **ZeroLink-NAS** on port `8780` running natively in the host Mount Namespace.
+## Core Engineering Guarantees
 
-### Option 3: Build from Source
+- **Zero HDD Wake-Ups**: Zero background volume scanning. Boot/cron self-heal checks pure-memory `/proc/mounts` first (exact `ro` token parsing, immune to `errors=remount-ro`).
+- **No `autorun.sh` Mutations**: Uses `/etc/config/crontab` + `/etc/rcK.d/K01zerolink_bind_umount` to stay clean with QNAP Security Center and avoid `target is busy` on shutdown.
+- **Defense-in-Depth Security**: First-boot Argon2id admin setup, `HttpOnly` session cookies, per-IP lockout, strict `realpath` allowlist sandbox, privacy blacklist guardrails, and `SafeUnlink` (`nlink >= 2` + protected master root guard).
+
+## Build From Source
 
 ```bash
 go vet ./...
 go test -race -v ./...
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/zerolink ./cmd/zerolink
-./bin/zerolink serve --config ./configs/config.example.json
+./bin/zerolink demo --port 8780
 ```
-
----
-
-## Engineering Principles for QTS & Linux NAS
-
-- **Zero HDD Wake-Ups**: No background directory walkers. Boot/cron self-heal (`ensure`) checks pure-memory `/proc/mounts` first and executes zero disk I/O when all mounts are healthy RO.
-- **No `autorun.sh` Mutations**: Uses `/etc/config/crontab` and `/etc/rcK.d/K01zerolink_bind_umount` to stay clean with QNAP Security Center and prevent `target is busy` on shutdown.
-- **100% Offline Static Assets**: Embedded directly into the Go binary via `embed.FS` with strict zero-CDN CSP headers and automated test verification.
-
----
 
 ## Contributing & Security
 
-- Found a bug or NAS compatibility quirk? Open an issue via [GitHub Issues](./.github/ISSUE_TEMPLATE/bug_report.yml).
+- Issues & feature requests: [GitHub Issues](https://github.com/HXHXXYXH/zerolink-nas/issues/new/choose)
 - See [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md).
 
 ## License
