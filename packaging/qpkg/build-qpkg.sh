@@ -65,7 +65,7 @@ build_arch() {
     )
 
     local built_qpkg
-    built_qpkg="$(find "${stage}/build" -maxdepth 1 -name '*.qpkg' | head -n 1)"
+    built_qpkg="$(find "${stage}/build" -maxdepth 2 -name '*.qpkg' | head -n 1)"
     if [[ -z "$built_qpkg" ]]; then
         echo "ERROR: qbuild produced no .qpkg output for ${qnap_arch}" >&2
         exit 1

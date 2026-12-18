@@ -132,7 +132,16 @@ func (e *Engine) ListDirectory(dirPath string, activeBindTargets []string) ([]Di
 		return nil, fsutil.FileMeta{}, fmt.Errorf("path %q is not a directory", resolved)
 	}
 
-	bindSet := normalizePathSet(activeBindTargets)
+	bindSet := make(map[string]struct{}, len(activeBindTargets))
+	for _, bt := range activeBindTargets {
+		if strings.TrimSpace(bt) == "" {
+			continue
+		}
+		if r, err := e.sandbox.ResolveExisting(bt); err == nil {
+			bindSet[normalizeKey(r)] = struct{}{}
+		}
+		bindSet[normalizeKey(bt)] = struct{}{}
+	}
 
 	entries, err := os.ReadDir(resolved)
 	if err != nil {
@@ -684,15 +693,4 @@ func normalizeKey(p string) string {
 		return strings.ToLower(cleaned)
 	}
 	return cleaned
-}
-
-func normalizePathSet(paths []string) map[string]struct{} {
-	set := make(map[string]struct{}, len(paths))
-	for _, p := range paths {
-		if strings.TrimSpace(p) == "" {
-			continue
-		}
-		set[normalizeKey(p)] = struct{}{}
-	}
-	return set
 }

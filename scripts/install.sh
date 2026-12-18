@@ -178,7 +178,7 @@ fi
 
 install_docker() {
     if [ -z "$DOCKER_BIN" ]; then
-        printf '[ERROR] Docker not found. Retry with `--mode binary`.\n' >&2
+        printf '[ERROR] Docker not found. Retry with "--mode binary".\n' >&2
         exit 1
     fi
     mkdir -p "$DATA_DIR"

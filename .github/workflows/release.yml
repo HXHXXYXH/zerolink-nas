@@ -149,10 +149,16 @@ jobs:
       - name: Install Official QNAP QDK2 (qbuild)
         run: |
           git clone --depth 1 https://github.com/qnap-dev/QDK.git /tmp/QDK
-          sudo mkdir -p /usr/share/QDK
+          sudo mkdir -p /usr/share/QDK /etc/config
           sudo cp -a /tmp/QDK/shared/* /usr/share/QDK/
+          sudo cp /tmp/QDK/shared/qdk.conf /etc/config/qdk.conf
+          sudo sed -i 's|^QDK_PATH_P=.*|QDK_PATH_P=/usr/share|' /etc/config/qdk.conf
+          if ! grep -q '^QDK_PATH_P=' /etc/config/qdk.conf; then
+            sudo sed -i '1i QDK_PATH_P=/usr/share' /etc/config/qdk.conf
+          fi
           sudo ln -sf /usr/share/QDK/bin/qbuild /usr/local/bin/qbuild
           sudo chmod +x /usr/share/QDK/bin/qbuild /usr/share/QDK/scripts/* || true
+          cat /etc/config/qdk.conf | head -n 10
           qbuild --version || true
 
       - name: Build Native QNAP .qpkg Packages (x86_64 & arm_64)

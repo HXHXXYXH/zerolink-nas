@@ -160,6 +160,9 @@ func TestHardLinkDryRunCreateReadOnlyAndConflictPolicies(t *testing.T) {
 
 func TestHardLinkRejectsCrossDeviceAndPrivacyWithoutConfirm(t *testing.T) {
 	vol := t.TempDir()
+	if realVol, err := filepath.EvalSymlinks(vol); err == nil {
+		vol = realVol
+	}
 	srcDir := filepath.Join(vol, "MainLibrary", "Private")
 	dstVol2 := filepath.Join(vol, "Vol2Target")
 	dstSameVol := filepath.Join(vol, "Shared")
