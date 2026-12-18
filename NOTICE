@@ -1,8 +1,9 @@
 ZeroLink-NAS
-Copyright (c) 2026 HXHXXYXH and ZeroLink-NAS Contributors
-Source repository: https://github.com/HXHXXYXH/zerolink-nas
+Copyright 2026 HXHXXYXH and ZeroLink-NAS Contributors
 
-This software is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
-Any redistribution, modification, commercial integration, or network service deployment
-based on this project must preserve this attribution notice and release the corresponding
-source code under the same AGPL-3.0 license.
+This product includes software originally developed by ZeroLink-NAS Contributors
+at https://github.com/HXHXXYXH/zerolink-nas.
+
+Licensed under the Apache License, Version 2.0 (the "License").
+Redistributions in source or binary form must retain this NOTICE file
+and clearly indicate any modified files in accordance with Section 4 of the License.

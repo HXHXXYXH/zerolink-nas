@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/ci.yml/badge.svg)](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/ci.yml)
 [![Release](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/release.yml/badge.svg)](https://github.com/HXHXXYXH/zerolink-nas/releases)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](./LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
 
 给 NAS 用的零空间只读文件分享工具。主要针对威联通（QNAP QTS）做了适配，也支持群晖、飞牛 fnOS、绿联、TrueNAS、Unraid 和普通 Linux。
 
@@ -204,8 +204,6 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/zerolink ./cmd/zerolink
 
 使用中遇到报错或机型兼容问题，可以直接提 [Issue](https://github.com/HXHXXYXH/zerolink-nas/issues/new/choose)，写清楚 NAS 型号、部署方式和现象就行。安全相关问题请看 [SECURITY.md](./SECURITY.md)。
 
-## 开源协议（GNU AGPL-3.0）
+## 开源协议
 
-本项目采用 **[GNU AGPL-3.0](./LICENSE)** 协议，并附带 [NOTICE](./NOTICE) 归属声明：
-- **个人和家庭自用**：完全免费，按需部署即可。
-- **二次分发与商业使用**：任何公司、厂商或第三方若修改、集成、再分发本项目代码，或将其部署为对外提供的网络/云端服务，**必须保留原作者来源与版权声明，并同样以 AGPL-3.0 协议公开全部修改后的源代码**。
+本项目采用 **[Apache License 2.0](./LICENSE)**，并附带 [NOTICE](./NOTICE) 来源声明：允许个人与商业免费使用和二次开发（不强制开源修改后的代码），但分发时必须保留版权声明和 `NOTICE` 来源文件，修改过的文件需标明已修改。

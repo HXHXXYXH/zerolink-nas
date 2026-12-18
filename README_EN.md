@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/ci.yml/badge.svg)](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/ci.yml)
 [![Release](https://github.com/HXHXXYXH/zerolink-nas/actions/workflows/release.yml/badge.svg)](https://github.com/HXHXXYXH/zerolink-nas/releases)
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](./LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
 
 A lightweight self-hosted web UI for managing **same-volume hard links** and **kernel read-only bind mounts** on **QNAP QTS** and generic Linux NAS systems (Synology DSM, fnOS, UGREEN UGOS, TrueNAS Scale, Unraid, Debian/Ubuntu).
 
@@ -100,6 +100,4 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/zerolink ./cmd/zerolink
 
 ## License
 
-Licensed under the **[GNU AGPL-3.0](./LICENSE)** (see [NOTICE](./NOTICE)).
-
-Personal and self-hosted use is free. Any commercial vendor or third party that modifies, redistributes, embeds, or runs this software as a hosted/network service must preserve attribution to this repository and release their corresponding source code under AGPL-3.0.
+Licensed under the **[Apache License 2.0](./LICENSE)** (see [NOTICE](./NOTICE)). Commercial and derivative use is permitted without forcing disclosure of modified code, provided copyright notices, the `NOTICE` attribution file, and modification notices are preserved.

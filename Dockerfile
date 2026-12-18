@@ -27,7 +27,7 @@ FROM alpine:3.21
 LABEL org.opencontainers.image.title="ZeroLink-NAS" \
       org.opencontainers.image.description="Zero-extra-storage Hard Link & Kernel Read-Only Bind Mount Web UI for QNAP QTS and Linux NAS" \
       org.opencontainers.image.source="https://github.com/HXHXXYXH/zerolink-nas" \
-      org.opencontainers.image.licenses="AGPL-3.0-only"
+      org.opencontainers.image.licenses="Apache-2.0"
 
 RUN apk add --no-cache ca-certificates tzdata
 
