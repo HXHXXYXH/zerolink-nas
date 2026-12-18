@@ -1,22 +1,17 @@
-# Contributing to ZeroLink-NAS
+# 参与贡献 / Contributing
 
-Thank you for your interest in contributing to **ZeroLink-NAS**!
+欢迎提交 Issue 或 Pull Request。提交代码前请留意以下几条基本原则：
 
-## Engineering Guardrails
+1. **不要引入后台定时扫盘**：不要在后台起定时任务遍历用户数据目录；自恢复逻辑只读内存中的 `/proc/mounts`，目录与分身查找全部按需触发。
+2. **保持前端完全离线**：`web/static/` 下不要引入外部 CDN（`web/embed_test.go` 会自动拦截）。
+3. **路径均须经过沙箱校验**：所有涉及文件系统路径的 API 必须先调用 `Sandbox.ResolveExisting` 或 `Sandbox.ResolveTarget`。
+4. **防误删约束**：取消硬链接必须校验 `nlink >= 2`、主库保护目录与活跃只读挂载排除；`remount,ro,bind` 失败时必须回滚 `umount`。
+5. **兼容 QNAP QTS**：`scripts/` 与 `packaging/qpkg/shared/` 下的脚本保持 POSIX `/bin/sh` 写法并通过 `shellcheck`，不要改动 `autorun.sh`。
+6. **不要提交隐私信息**：测试与示例配置统一使用通用占位路径，不要包含真实 IP、私人目录名、密码或 Token。
 
-Before submitting a Pull Request, please make sure your changes uphold these core invariants:
-
-1. **Zero HDD Wake-Ups**: Never add background timers or goroutines that traverse data volumes (`filepath.WalkDir`, `os.ReadDir`, `os.Stat` on user shares). All self-healing must inspect pure-memory `/proc/mounts` first, and directory/inode operations must be strictly on-demand.
-2. **Zero External CDNs**: All frontend assets under `web/static/` must be 100% local and pass `TestEmbeddedStaticAssetsExistAndHaveZeroExternalCDN`.
-3. **Strict Path Sandbox**: Every API path parameter must pass `Sandbox.ResolveExisting` or `Sandbox.ResolveTarget` before touching the filesystem.
-4. **Data-Loss Prevention**: `SafeUnlink` must always verify `nlink >= 2`, protected master roots, and active bind-mount exclusions. Read-only bind mounts must roll back (`umount`) if `remount,ro,bind` fails.
-5. **QTS Compatibility**: Shell scripts in `scripts/` and `packaging/qpkg/shared/` must remain POSIX `/bin/sh` BusyBox-compatible and pass `shellcheck`. Never modify QTS `autorun.sh`.
-6. **Zero Privacy Leaks**: Use generic placeholders (`MainLibrary`, `Shared`, `MediaTV`, `/share/CACHEDEV1_DATA`) in all tests, configs, and docs. Never commit personal IPs, hostnames, private directory names, passwords, or tokens.
-
-## Local Development Workflow
+本地验证命令：
 
 ```bash
 go vet ./...
 go test -v -count=1 ./...
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o bin/zerolink ./cmd/zerolink
 ```

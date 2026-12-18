@@ -40,7 +40,7 @@ func TestPrepareDemoWorkspace(t *testing.T) {
 	if am.NeedsSetup() {
 		t.Fatal("expected demo auth to be pre-initialized when freshSetup=false")
 	}
-	if _, _, err := am.Login("127.0.0.1", demoDefaultUser, demoDefaultPass); err != nil {
-		t.Fatalf("preset demo credentials failed login: %v", err)
+	if _, _, err := am.Login("127.0.0.1", demoDefaultUser, "123"); err != nil {
+		t.Fatalf("preset demo credentials (admin/123) failed login: %v", err)
 	}
 }

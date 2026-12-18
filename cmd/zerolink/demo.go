@@ -17,7 +17,7 @@ import (
 
 const (
 	demoDefaultUser = "admin"
-	demoDefaultPass = "ZeroLinkDemo2026"
+	demoDefaultPass = "123"
 )
 
 func runDemo(args []string) error {
@@ -53,19 +53,18 @@ func runDemo(args []string) error {
 	}
 
 	url := fmt.Sprintf("http://127.0.0.1:%d", *port)
-	fmt.Println("================================================================")
-	fmt.Printf("  ZeroLink-NAS Portable Sandbox Demo (%s)\n", version)
-	fmt.Println("================================================================")
-	fmt.Printf("  Web UI URL  : %s\n", url)
+	fmt.Println("----------------------------------------------------------------")
+	fmt.Printf("  ZeroLink-NAS Demo (%s)\n", version)
+	fmt.Printf("  URL      : %s\n", url)
 	if *freshSetup {
-		fmt.Println("  Auth Mode   : First-Boot Admin Setup (create password in browser)")
+		fmt.Println("  Login    : create a password in browser")
 	} else {
-		fmt.Printf("  Demo Login  : %s / %s\n", demoDefaultUser, demoDefaultPass)
+		fmt.Printf("  Login    : %s / %s\n", demoDefaultUser, demoDefaultPass)
 	}
-	fmt.Printf("  Demo Volume : %s\n", volDir)
-	fmt.Println("  Safety Note : 100% isolated sandbox — will NEVER touch your real NAS files.")
+	fmt.Printf("  Sandbox  : %s\n", volDir)
+	fmt.Println("  Note     : Isolated demo directory; does not touch real files.")
 	fmt.Println("  Press Ctrl+C to stop.")
-	fmt.Println("================================================================")
+	fmt.Println("----------------------------------------------------------------")
 
 	if *openBrowser {
 		go func() {
@@ -257,7 +256,7 @@ access based share enum = yes
 	if !freshSetup {
 		authMgr, err := security.NewAuthManager(filepath.Join(dataDir, "auth.json"), cfg.Security)
 		if err == nil && authMgr.NeedsSetup() {
-			_, _ = authMgr.SetupAdmin(demoDefaultUser, demoDefaultPass)
+			_, _ = authMgr.SetupDemoAdmin(demoDefaultUser, demoDefaultPass)
 		}
 	}
 

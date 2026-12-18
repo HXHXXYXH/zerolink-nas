@@ -198,6 +198,22 @@ func (a *AuthManager) NeedsSetup() bool {
 
 // SetupAdmin creates the initial administrator credentials and returns a logged-in session token.
 func (a *AuthManager) SetupAdmin(username, password string) (string, error) {
+	if len(password) < minPasswordLength {
+		return "", ErrWeakPassword
+	}
+	return a.setupAdminInternal(username, password)
+}
+
+// SetupDemoAdmin initializes a local isolated demo account without enforcing production
+// password length rules (e.g. demo password "123"). Never exposed over HTTP.
+func (a *AuthManager) SetupDemoAdmin(username, password string) (string, error) {
+	if strings.TrimSpace(password) == "" {
+		return "", ErrWeakPassword
+	}
+	return a.setupAdminInternal(username, password)
+}
+
+func (a *AuthManager) setupAdminInternal(username, password string) (string, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
@@ -207,9 +223,6 @@ func (a *AuthManager) SetupAdmin(username, password string) (string, error) {
 	username = strings.TrimSpace(username)
 	if username == "" {
 		username = "admin"
-	}
-	if len(password) < minPasswordLength {
-		return "", ErrWeakPassword
 	}
 
 	encoded, err := hashPasswordArgon2id(password, a.hashParams)

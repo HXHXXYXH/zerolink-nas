@@ -25,8 +25,9 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
 FROM alpine:3.21
 
 LABEL org.opencontainers.image.title="ZeroLink-NAS" \
-      org.opencontainers.image.description="Zero-extra-storage Hard Link & Kernel Read-Only Bind Mount Web GUI for QNAP QTS and Linux NAS" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.description="Zero-extra-storage Hard Link & Kernel Read-Only Bind Mount Web UI for QNAP QTS and Linux NAS" \
+      org.opencontainers.image.source="https://github.com/HXHXXYXH/zerolink-nas" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
 
 RUN apk add --no-cache ca-certificates tzdata
 

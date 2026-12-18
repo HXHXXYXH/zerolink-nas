@@ -210,12 +210,14 @@
     if (isSetup) {
       $("auth-setup-banner").classList.remove("hidden");
       $("auth-confirm-wrap").classList.remove("hidden");
+      $("auth-password").minLength = 8;
       $("auth-password-confirm").required = true;
       $("auth-submit-btn").textContent = t("auth.setupBtn");
       $("auth-password").setAttribute("autocomplete", "new-password");
     } else {
       $("auth-setup-banner").classList.add("hidden");
       $("auth-confirm-wrap").classList.add("hidden");
+      $("auth-password").removeAttribute("minlength");
       $("auth-password-confirm").required = false;
       $("auth-submit-btn").textContent = t("auth.loginBtn");
       $("auth-password").setAttribute("autocomplete", "current-password");
@@ -315,29 +317,29 @@
   function fmtBackendMsg(msg) {
     if (!msg || getLang() !== "zh-CN") return msg || "";
     const s = String(msg);
-    if (s.includes("dry-run: ready to create hard link")) return "预演正常：可以零空间分享到该位置";
-    if (s.includes("hard link created with read-only protection")) return "分享成功（已锁定只读，占 0 字节）";
-    if (s.includes("hard link created")) return "分享成功（额外占用 0 字节）";
-    if (s.includes("target already exists")) return "目标已有同名文件，已按规则跳过";
-    if (s.includes("same inode")) return "目标已是同一份文件的分身，无需重复操作";
-    if (s.includes("protected primary source root")) return "位于主库原件保护区，禁止删除";
-    if (s.includes("sole remaining copy")) return "只剩最后 1 份原件，禁止删除";
-    if (s.includes("pure-memory /proc/mounts check")) return "自动巡检正常：全部只读共享已生效，未唤醒硬盘";
-    if (s.startsWith("logged in from ")) return "已安全登录（来源：" + s.slice(15) + "）";
+    if (s.includes("dry-run: ready to create hard link")) return "预览正常，可创建零空间分享";
+    if (s.includes("hard link created with read-only protection")) return "已创建分享并设为只读";
+    if (s.includes("hard link created")) return "已创建分享（不占额外空间）";
+    if (s.includes("target already exists")) return "目标已有同名文件，已跳过";
+    if (s.includes("same inode")) return "目标已是同一文件，无需重复创建";
+    if (s.includes("protected primary source root")) return "受保护的原件目录，不可删除";
+    if (s.includes("sole remaining copy")) return "仅剩最后 1 份，不可删除";
+    if (s.includes("pure-memory /proc/mounts check")) return "巡检完成：只读挂载均正常，未读数据盘";
+    if (s.startsWith("logged in from ")) return "登录来源：" + s.slice(15);
     if (s.includes("SMB Access-Based Share Enumeration (ABE) is active")) {
-      return "体检通过：所有共享文件夹均已开启“无权自动隐藏”，电视和访客看不到私人文件夹。";
+      return "检查正常：所有共享都已开启无权自动隐藏。";
     }
     if (s.includes("Enable `access based share enum = yes`")) {
-      return "建议在 [global] 中开启 access based share enum = yes，让没有权限的账号彻底看不到私人共享文件夹。";
+      return "建议在 [global] 中开启 access based share enum = yes，避免无权限用户看到私人共享名。";
     }
     if (s.includes("smb.conf is not readable")) {
-      return "当前环境未读取到系统 smb.conf（在电脑本地试玩或未挂载系统配置时属于正常现象）。";
+      return "未读取到 smb.conf（本机体验或未挂载宿主机配置时属正常情况）。";
     }
     if (s.includes("To inspect live QTS SMB ABE")) {
-      return "正式装在 NAS 上后，会自动读取并体检你的真实共享隐身配置。";
+      return "部署到 NAS 并只读挂载 smb.conf 后会自动显示检查结果。";
     }
     if (s.includes("chmod a-w updates permissions on the shared inode")) {
-      return "提示：已启用只读锁定，原文件和分身共用同一份权限；若目标共享本身已设只读，可关闭此项。";
+      return "注意：只读权限会同时作用于原文件与副本；若目标共享已设只读，可不勾此项。";
     }
     return s;
   }

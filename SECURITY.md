@@ -1,18 +1,10 @@
-# Security Policy
+# 安全说明 / Security Policy
 
-## Reporting a Vulnerability
+如果发现安全漏洞（如路径穿越、软链逃逸、认证绕过或只读挂载失效等），请不要在公开 Issue 中直接贴出利用方式，建议通过本仓库的 **GitHub Security Advisories**（*Security → Report a vulnerability*）私下反馈，并附带受影响版本、部署方式和脱敏后的复现步骤。
 
-ZeroLink-NAS manages filesystem links, bind mounts, and NAS path boundaries, so security is a first-class priority.
+## 内置安全边界
 
-If you discover a security vulnerability (such as a sandbox traversal bypass, symlink escape, authentication flaw, or unintended writable mount exposure):
-
-1. **Please do NOT open a public Issue with exploit details.**
-2. Report it privately using GitHub **Security Advisories** (*Security → Report a vulnerability*) on this repository.
-3. Include affected version, deployment mode (Docker / Native `.qpkg`), and reproduction steps with redacted paths.
-
-## Built-In Security Boundaries
-
-- **Authentication**: First-boot admin setup required; passwords hashed with Argon2id (`m=64MiB, t=3, p=4`), stored with `0600` permissions; `HttpOnly` + `SameSite=Lax` session cookies; per-IP failed login lockout.
-- **Filesystem Sandbox**: Fail-closed empty allowlist; canonical `realpath` / symlink resolution checks on both existing paths and non-existent target ancestors; strict directory-boundary matching immune to sibling prefix collisions.
-- **Least-Privilege Docker Mode**: Default `docker-compose.yml` drops all Linux capabilities and avoids `privileged: true` by delegating host namespace mounts to `scripts/zerolink-host-helper.sh`.
-- **Safe Unlink**: Refuses to unlink any file with `nlink < 2`, inside protected source roots, or inside active bind mounts.
+- 首次部署必须设置至少 8 位管理员密码（Argon2id 哈希存储 + `HttpOnly` Cookie + 按 IP 登录失败限制）。
+- 所有文件操作限制在配置的 `allowlist_roots` 白名单内（空配置默认拒绝访问）。
+- 默认 Docker Compose 不申请 `privileged`，宿主机挂载由伴随脚本处理。
+- 取消分享副本前强制核验 `nlink >= 2` 与受保护主库路径，避免删掉最后一份原件。

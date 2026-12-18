@@ -108,39 +108,42 @@ jobs:
             CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -trimpath \
               -ldflags="-s -w -X main.version=${VER} -X main.commit=${SHORT_SHA}" \
               -o "${STAGE}/zerolink" ./cmd/zerolink
-            cp configs/config.example.json configs/mounts.conf.example scripts/zerolink-host-helper.sh scripts/install.sh LICENSE README.md "$STAGE/"
+            cp configs/config.example.json configs/mounts.conf.example scripts/zerolink-host-helper.sh scripts/install.sh LICENSE NOTICE README.md "$STAGE/"
             tar -czf "dist/zerolink_${VER}_linux_${ARCH}.tar.gz" -C dist "zerolink_${VER}_linux_${ARCH}"
             rm -rf "$STAGE"
           done
 
-          # 2. Portable Sandbox Demo Pack — Windows (amd64, double-click .bat)
+          # 2. Portable Demo Pack — Windows (amd64)
           WIN_STAGE="dist/ZeroLink-NAS_${VER}_Portable_Demo_Windows_amd64"
           mkdir -p "$WIN_STAGE"
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath \
             -ldflags="-s -w -X main.version=${VER} -X main.commit=${SHORT_SHA}" \
             -o "${WIN_STAGE}/zerolink.exe" ./cmd/zerolink
+          cp LICENSE NOTICE "${WIN_STAGE}/"
           printf '@echo off\r\nchcp 65001 >nul\r\ncd /d "%%~dp0"\r\nzerolink.exe demo --port 8780 --open\r\npause\r\n' > "${WIN_STAGE}/Start_Demo_双击启动体验.bat"
-          printf 'ZeroLink-NAS Portable Sandbox Demo (Windows)\r\n============================================\r\n1. Double-click Start_Demo_双击启动体验.bat\r\n2. Browser opens http://127.0.0.1:8780 automatically\r\n3. Demo Login: admin / ZeroLinkDemo2026\r\n4. 100%% isolated inside ./zerolink-demo-workspace — zero risk to your files!\r\n' > "${WIN_STAGE}/README_DEMO.txt"
+          printf 'ZeroLink-NAS 本地体验包 (Windows)\r\n--------------------------------\r\n1. 双击 Start_Demo_双击启动体验.bat\r\n2. 浏览器打开 http://127.0.0.1:8780\r\n3. 体验账号: admin / 密码: 123\r\n4. 所有演示文件都在当前目录的 zerolink-demo-workspace 里，不会动你的真实文件。\r\n' > "${WIN_STAGE}/README_DEMO.txt"
           (cd dist && zip -rq "ZeroLink-NAS_${VER}_Portable_Demo_Windows_amd64.zip" "ZeroLink-NAS_${VER}_Portable_Demo_Windows_amd64")
           rm -rf "$WIN_STAGE"
 
-          # 3. Portable Sandbox Demo Pack — Linux (amd64)
+          # 3. Portable Demo Pack — Linux (amd64)
           LIN_STAGE="dist/ZeroLink-NAS_${VER}_Portable_Demo_Linux_amd64"
           mkdir -p "$LIN_STAGE"
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
             -ldflags="-s -w -X main.version=${VER} -X main.commit=${SHORT_SHA}" \
             -o "${LIN_STAGE}/zerolink" ./cmd/zerolink
+          cp LICENSE NOTICE "${LIN_STAGE}/"
           printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./zerolink demo --port 8780 "$@"\n' > "${LIN_STAGE}/start-demo.sh"
           chmod +x "${LIN_STAGE}/zerolink" "${LIN_STAGE}/start-demo.sh"
           tar -czf "dist/ZeroLink-NAS_${VER}_Portable_Demo_Linux_amd64.tar.gz" -C dist "ZeroLink-NAS_${VER}_Portable_Demo_Linux_amd64"
           rm -rf "$LIN_STAGE"
 
-          # 4. Portable Sandbox Demo Pack — macOS Apple Silicon (arm64, double-click .command)
+          # 4. Portable Demo Pack — macOS Apple Silicon (arm64)
           MAC_STAGE="dist/ZeroLink-NAS_${VER}_Portable_Demo_macOS_arm64"
           mkdir -p "$MAC_STAGE"
           CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath \
             -ldflags="-s -w -X main.version=${VER} -X main.commit=${SHORT_SHA}" \
             -o "${MAC_STAGE}/zerolink" ./cmd/zerolink
+          cp LICENSE NOTICE "${MAC_STAGE}/"
           printf '#!/bin/sh\ncd "$(dirname "$0")"\nexec ./zerolink demo --port 8780 --open\n' > "${MAC_STAGE}/Start_Demo.command"
           chmod +x "${MAC_STAGE}/zerolink" "${MAC_STAGE}/Start_Demo.command"
           tar -czf "dist/ZeroLink-NAS_${VER}_Portable_Demo_macOS_arm64.tar.gz" -C dist "ZeroLink-NAS_${VER}_Portable_Demo_macOS_arm64"
