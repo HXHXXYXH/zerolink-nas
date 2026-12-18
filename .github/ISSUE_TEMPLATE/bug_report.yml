@@ -1,0 +1,46 @@
+name: Bug Report / 问题反馈
+description: Report a bug on QNAP QTS, Docker, or Linux NAS
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确保已脱敏任何真实公网 IP、DDNS 域名、私人目录名、密码与 Token。
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment Mode / 部署形态
+      options:
+        - Docker (Host Helper Mode)
+        - Docker (rshared Direct Mode)
+        - Native QNAP .qpkg (App Center)
+        - Standalone Linux Binary
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: NAS OS & Architecture / 系统版本与架构
+      placeholder: "e.g. QNAP QTS 5.2.x (x86_64) / arm_64 / Debian 12"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ZeroLink-NAS Version / 版本号
+      placeholder: "e.g. v0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened & Steps to Reproduce / 问题描述与复现步骤
+      placeholder: "请描述复现步骤、预期行为与实际报错..."
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted Logs / 脱敏日志（可选）
+      render: shell

@@ -1,0 +1,33 @@
+# ZeroLink-NAS — Optional Direct Bind-Propagation Deployment (`rshared` + `SYS_ADMIN`)
+#
+# Use this mode ONLY if you prefer executing `mount --bind` / `remount,ro,bind` directly
+# from inside the container without running `scripts/zerolink-host-helper.sh` on the host.
+#
+# Requirements:
+# 1. Host Docker daemon must permit `rshared` bind propagation on the data volume.
+# 2. Set `"bind_mount": { "mode": "native", "proc_mounts_path": "/proc/mounts" }` in `/data/config.json`.
+# 3. For QNAP QTS, we still recommend either the default Host Helper mode (`docker-compose.yml`)
+#    or the native `.qpkg` package for clean QTS shutdown umount hooks (`/etc/rcK.d/K01*`).
+
+services:
+  zerolink-nas:
+    image: ghcr.io/hxhxxyxh/zerolink-nas:latest
+    container_name: zerolink-nas
+    restart: unless-stopped
+    ports:
+      - "8780:8780"
+    environment:
+      - TZ=Asia/Shanghai
+      - ZEROLINK_CONFIG=/data/config.json
+    cap_add:
+      - SYS_ADMIN
+    volumes:
+      - /share/CACHEDEV2_DATA/zerolink:/data
+      - type: bind
+        source: /share/CACHEDEV1_DATA
+        target: /share/CACHEDEV1_DATA
+        bind:
+          propagation: rshared
+      - /etc/config/smb.conf:/host/etc/smb.conf:ro
+      - /etc/config/crontab:/host/etc/crontab:ro
+      - /etc/rcK.d:/host/etc/rcK.d:ro

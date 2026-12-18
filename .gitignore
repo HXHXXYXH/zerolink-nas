@@ -1,0 +1,36 @@
+# Build outputs
+/bin/
+/dist/
+/build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.qpkg
+/zerolink
+/zerolink-*
+
+# Test & coverage
+*.test
+*.out
+coverage.html
+
+# Local runtime & private config (NEVER commit real NAS paths, passwords, or tokens)
+/data/
+/local/
+config.json
+config.local.json
+mounts.conf
+*.secret
+*.key
+*.pem
+.env
+.env.*
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

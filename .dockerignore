@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+bin/
+dist/
+build/
+data/
+local/
+packaging/
+*.exe
+*.qpkg
+*.test
+*.out
+coverage.html
+README*.md
+LICENSE

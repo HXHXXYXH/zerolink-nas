@@ -1,0 +1,10 @@
+# ZeroLink-NAS Read-Only Bind Mount Configuration
+# Format: <absolute_source_dir>|<absolute_target_dir>
+# Lines starting with '#' are comments; disabled rules use '#DISABLED# <src>|<dst>'
+# 100% compatible with standard QNAP/Linux bind-mount shell script mounts.conf format.
+
+/share/CACHEDEV1_DATA/MainLibrary/Movies|/share/CACHEDEV1_DATA/MediaTV/Movies
+/share/CACHEDEV1_DATA/MainLibrary/TVShows|/share/CACHEDEV1_DATA/MediaTV/TVShows
+/share/CACHEDEV1_DATA/MainLibrary/Courses|/share/CACHEDEV1_DATA/Shared/FromMain/Courses
+/share/CACHEDEV1_DATA/MainLibrary/Software|/share/CACHEDEV1_DATA/Shared/FromMain/Software
+#DISABLED# /share/CACHEDEV1_DATA/MainLibrary/Archive|/share/CACHEDEV1_DATA/Shared/FromMain/Archive

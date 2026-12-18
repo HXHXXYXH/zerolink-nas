@@ -1,0 +1,19 @@
+name: Feature Request / 功能建议
+description: Propose a new feature or NAS compatibility enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case & Problem / 使用场景与痛点
+      placeholder: "请描述你在 NAS 多用户共享、PT 保种或目录管理中遇到的具体场景..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望方案
+      placeholder: "你期望 ZeroLink-NAS 如何支持该能力？"
+    validations:
+      required: true

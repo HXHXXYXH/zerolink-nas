@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test-linux:
+    name: Test & Lint (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Go Vet
+        run: go vet ./...
+
+      - name: Go Test (with Race Detector)
+        run: go test -race -v -count=1 ./...
+
+      - name: ShellCheck QTS & Helper Scripts
+        run: |
+          shellcheck -s sh scripts/zerolink-host-helper.sh packaging/qpkg/shared/ZeroLinkNAS.sh
+          shellcheck -s bash packaging/qpkg/build-qpkg.sh
+
+      - name: Cross-Compile Static Binaries (linux/amd64 & linux/arm64)
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/zerolink-linux-amd64 ./cmd/zerolink
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/zerolink-linux-arm64 ./cmd/zerolink
+          ls -lh dist/
+
+  test-windows:
+    name: Test (Windows NTFS)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Go Test
+        run: go test -v -count=1 ./...
+
+  docker-smoke:
+    name: Docker Multi-Arch Build Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Image (amd64 + arm64, no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

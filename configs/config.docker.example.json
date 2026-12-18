@@ -1,0 +1,47 @@
+{
+  "listen_addr": "0.0.0.0:8780",
+  "data_dir": "/data",
+  "language": "zh-CN",
+  "allowlist_roots": [
+    "/share/CACHEDEV1_DATA"
+  ],
+  "protected_source_roots": [
+    "/share/CACHEDEV1_DATA/MainLibrary"
+  ],
+  "target_presets": [
+    {
+      "id": "shared-read",
+      "name": "Shared Read-Only",
+      "path": "/share/CACHEDEV1_DATA/Shared/FromMain",
+      "description": "Shared folder for family or team read-only access"
+    },
+    {
+      "id": "media-tv",
+      "name": "Living Room TV",
+      "path": "/share/CACHEDEV1_DATA/MediaTV",
+      "description": "Pure read-only media entry for smart TV / Emby / Jellyfin"
+    }
+  ],
+  "privacy_blacklist_patterns": [
+    "(?i)(^|[/_ -])(private|secret|secrets|password|passwords|credential|credentials|vault|keychain|wallet)($|[/_ -])",
+    "(?i)(个人照片|敏感凭证|隐私|密码库|证件)"
+  ],
+  "bind_mount": {
+    "mode": "host_helper",
+    "mounts_conf_path": "/data/mounts.conf",
+    "proc_mounts_path": "/host/proc/mounts",
+    "trigger_file_path": "/data/.reload_trigger",
+    "crontab_path": "/host/etc/crontab",
+    "shutdown_hook_dir": "/host/etc/rcK.d",
+    "shutdown_hook_prefix": "K01"
+  },
+  "smb": {
+    "smb_conf_path": "/host/etc/smb.conf"
+  },
+  "security": {
+    "session_ttl_hours": 24,
+    "login_max_attempts": 5,
+    "login_lockout_minutes": 15,
+    "cookie_secure": false
+  }
+}

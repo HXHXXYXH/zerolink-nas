@@ -1,0 +1,43 @@
+# ZeroLink-NAS — Recommended Non-Privileged Host Helper Deployment
+#
+# Security design:
+# - NO `privileged: true`, NO `CAP_SYS_ADMIN` inside the container!
+# - Hard links (Engine B) execute directly on your same-volume mount (/share/CACHEDEV1_DATA).
+# - Read-only Bind Mounts (Engine A) are managed safely by writing `mounts.conf` + `.reload_trigger`,
+#   which the host-side `scripts/zerolink-host-helper.sh` applies inside the host Mount Namespace.
+# - Host /proc/mounts, smb.conf, crontab, and rcK.d are mounted strictly read-only (:ro) for live status.
+#
+# Restricted network tip:
+# - Pull from GHCR or build locally with `docker compose build`, or transfer offline via
+#   `docker save ghcr.io/hxhxxyxh/zerolink-nas:latest -o zerolink.tar && docker load -i zerolink.tar`.
+
+services:
+  zerolink-nas:
+    image: ghcr.io/hxhxxyxh/zerolink-nas:latest
+    # To build directly from source instead of pulling:
+    # build: .
+    container_name: zerolink-nas
+    restart: unless-stopped
+    ports:
+      - "8780:8780"
+    environment:
+      - TZ=Asia/Shanghai
+      - ZEROLINK_CONFIG=/data/config.json
+    volumes:
+      # Persistent config, auth.json (Argon2id), audit.jsonl, and mounts.conf
+      - /share/CACHEDEV2_DATA/zerolink:/data
+      # Target NAS data volume (must mount the entire volume at the same path for st_dev hard links)
+      - /share/CACHEDEV1_DATA:/share/CACHEDEV1_DATA
+      # Strictly read-only host inspection endpoints (zero disk wake-up, zero host modification)
+      - /proc/mounts:/host/proc/mounts:ro
+      - /etc/config/smb.conf:/host/etc/smb.conf:ro
+      - /etc/config/crontab:/host/etc/crontab:ro
+      - /etc/rcK.d:/host/etc/rcK.d:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      # Optional: required only if running as root to manage ownership/chmod on NAS shared files
+      - DAC_OVERRIDE
+      - FOWNER

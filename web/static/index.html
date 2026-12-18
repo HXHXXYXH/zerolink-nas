@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZeroLink-NAS</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Inline SVG Icon Sprite (100% local, zero external CDN dependencies) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="ic-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="ic-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+      <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+      <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+    </symbol>
+    <symbol id="ic-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </symbol>
+    <symbol id="ic-inode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m21 21-4.35-4.35"/>
+      <path d="M11 8v6M8 11h6"/>
+    </symbol>
+    <symbol id="ic-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+      <polyline points="2 12 12 17 22 12"/>
+      <polyline points="2 17 12 22 22 17"/>
+    </symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="ic-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="22" y1="12" x2="2" y2="12"/>
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+      <line x1="6" y1="16" x2="6.01" y2="16"/>
+      <line x1="10" y1="16" x2="10.01" y2="16"/>
+    </symbol>
+    <symbol id="ic-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+    </symbol>
+    <symbol id="ic-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+    </symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="23 4 23 10 17 10"/>
+      <polyline points="1 20 1 14 7 14"/>
+      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+    </symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+    </symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </symbol>
+    <symbol id="ic-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2"/>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </symbol>
+    <symbol id="ic-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+      <polyline points="16 17 21 12 16 7"/>
+      <line x1="21" y1="12" x2="9" y2="12"/>
+    </symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="ic-folder-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      <line x1="12" y1="11" x2="12" y2="17"/>
+      <line x1="9" y1="14" x2="15" y2="14"/>
+    </symbol>
+    <symbol id="ic-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="17 11 12 6 7 11"/>
+      <line x1="12" y1="18" x2="12" y2="6"/>
+    </symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"/>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+    </symbol>
+    <symbol id="ic-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m10.29 3.86-8.48 14.7A2 2 0 0 0 3.53 21h16.94a2 2 0 0 0 1.72-2.44l-8.48-14.7a2 2 0 0 0-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </symbol>
+  </svg>
+
+  <!-- ==================== AUTH / FIRST-BOOT SETUP SCREEN ==================== -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-topbar">
+      <button type="button" class="btn btn-ghost btn-sm" id="auth-lang-btn">
+        <svg class="icon"><use href="#ic-globe"/></svg>
+        <span data-i18n="lang.toggle">EN</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="auth-theme-btn" aria-label="Toggle theme">
+        <svg class="icon theme-icon-dark"><use href="#ic-sun"/></svg>
+        <svg class="icon theme-icon-light"><use href="#ic-moon"/></svg>
+      </button>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge">
+          <svg class="icon icon-lg"><use href="#ic-logo"/></svg>
+        </div>
+        <div>
+          <h1>ZeroLink-NAS</h1>
+          <p class="muted" data-i18n="auth.tagline">零额外物理存储 · Hard Link &amp; 内核只读 Bind Mount 控制台</p>
+        </div>
+      </div>
+
+      <div id="auth-setup-banner" class="callout callout-info hidden">
+        <strong data-i18n="auth.setupBannerTitle">首次启动安全初始化</strong>
+        <p data-i18n="auth.setupBannerDesc">请设置管理员密码（采用 Argon2id 哈希存储 + HttpOnly Cookie 会话），防止局域网未授权访问。</p>
+      </div>
+
+      <form id="auth-form" class="stack-md" autocomplete="on">
+        <div class="field">
+          <label for="auth-username" data-i18n="auth.username">管理员账号</label>
+          <input id="auth-username" type="text" value="admin" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="auth-password" data-i18n="auth.password">密码</label>
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="8" required />
+        </div>
+        <div id="auth-confirm-wrap" class="field hidden">
+          <label for="auth-password-confirm" data-i18n="auth.confirmPassword">确认密码</label>
+          <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="8" />
+          <span class="field-hint" data-i18n="auth.passwordHint">至少 8 位字符，支持大小写字母、数字及符号。</span>
+        </div>
+
+        <div id="auth-error" class="callout callout-danger hidden"></div>
+
+        <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-block" data-i18n="auth.loginBtn">
+          登录控制台
+        </button>
+      </form>
+
+      <div class="auth-footer muted">
+        <span data-i18n="auth.zeroCdnBadge">100% 本地离线静态资源 · 零外部 CDN · 不唤醒休眠硬盘</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge brand-badge-sm">
+          <svg class="icon"><use href="#ic-logo"/></svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">ZeroLink-NAS</div>
+          <div class="brand-sub">
+            <span id="sidebar-version" class="mono">v0.1.0</span>
+            <span class="dot">·</span>
+            <span id="sidebar-mode-badge" class="mode-tag">host_helper</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <svg class="icon"><use href="#ic-dashboard"/></svg>
+          <span data-i18n="nav.dashboard">仪表盘</span>
+        </button>
+        <button type="button" class="nav-item" data-view="hardlink">
+          <svg class="icon"><use href="#ic-link"/></svg>
+          <span data-i18n="nav.hardlink">硬链接工作室</span>
+        </button>
+        <button type="button" class="nav-item" data-view="inode">
+          <svg class="icon"><use href="#ic-inode"/></svg>
+          <span data-i18n="nav.inode">Inode 追踪与解绑</span>
+        </button>
+        <button type="button" class="nav-item" data-view="mounts">
+          <svg class="icon"><use href="#ic-layers"/></svg>
+          <span data-i18n="nav.mounts">只读 Bind Mount</span>
+        </button>
+        <button type="button" class="nav-item" data-view="security">
+          <svg class="icon"><use href="#ic-shield"/></svg>
+          <span data-i18n="nav.security">安全护栏与审计</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sleep-pill" title="Zero background disk polling">
+          <span class="pulse-dot"></span>
+          <span data-i18n="sidebar.sleepSafe">休眠盘友好 · 纯按需扫盘</span>
+        </div>
+        <div class="sidebar-user">
+          <span class="user-chip">
+            <svg class="icon icon-sm"><use href="#ic-lock"/></svg>
+            <span id="current-username">admin</span>
+          </span>
+          <button type="button" class="btn btn-ghost btn-xs" id="logout-btn" data-i18n-title="nav.logout">
+            <svg class="icon icon-sm"><use href="#ic-logout"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="page-title" data-i18n="nav.dashboard">仪表盘</h2>
+          <p id="page-subtitle" class="muted" data-i18n="dashboard.subtitle">存储卷水位、只读挂载内核状态、守护钩子与最近审计流</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="lang-toggle-btn">
+            <svg class="icon"><use href="#ic-globe"/></svg>
+            <span data-i18n="lang.toggle">EN</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="theme-toggle-btn" aria-label="Toggle theme">
+            <svg class="icon theme-icon-dark"><use href="#ic-sun"/></svg>
+            <svg class="icon theme-icon-light"><use href="#ic-moon"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view active">
+          <div class="toolbar-row">
+            <div class="muted text-sm" data-i18n="dashboard.onDemandHint">
+              点击刷新才会读取卷容量；后台绝不定时扫盘，保护 NAS 机械硬盘休眠。
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary btn-sm" id="dash-refresh-btn">
+                <svg class="icon icon-sm"><use href="#ic-refresh"/></svg>
+                <span data-i18n="common.refresh">刷新状态</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="dashboard.kpiMountedRO">活跃只读 Bind Mount</div>
+              <div class="kpi-value text-emerald" id="kpi-mounted-ro">0</div>
+              <div class="kpi-sub" id="kpi-mounts-total">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="dashboard.kpiMountAlerts">异常 / 未挂载条目</div>
+              <div class="kpi-value" id="kpi-mount-alerts">0</div>
+              <div class="kpi-sub" id="kpi-mount-alerts-detail">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="dashboard.kpiHardLinks">累计创建硬链接</div>
+              <div class="kpi-value text-cyan" id="kpi-hardlinks-count">0</div>
+              <div class="kpi-sub" data-i18n="dashboard.kpiZeroBytes">额外物理存储占用：0 B</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="dashboard.kpiHooks">开机自愈 &amp; 关机卸载</div>
+              <div class="kpi-value kpi-value-sm" id="kpi-hooks-state">--</div>
+              <div class="kpi-sub" id="kpi-hooks-detail">--</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg class="icon"><use href="#ic-drive"/></svg>
+                <span data-i18n="dashboard.volumesTitle">纳管存储卷水位</span>
+              </div>
+              <span class="badge badge-neutral" data-i18n="dashboard.watermarkNote">&gt;= 90% 高水位告警</span>
+            </div>
+            <div id="dash-volumes" class="volume-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg class="icon"><use href="#ic-shield"/></svg>
+                <span data-i18n="dashboard.recentAudit">最近操作审计流</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs" id="dash-goto-audit" data-i18n="dashboard.viewAllAudit">查看完整日志</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="audit.colTime">时间</th>
+                    <th data-i18n="audit.colAction">操作</th>
+                    <th data-i18n="audit.colPath">路径</th>
+                    <th data-i18n="audit.colStatus">结果</th>
+                    <th data-i18n="audit.colDetail">详情</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-audit-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: HARD LINK STUDIO ==================== -->
+        <section id="view-hardlink" class="view">
+          <div class="studio-grid">
+            <!-- Left Pane: Source Directory Lazy Explorer -->
+            <div class="panel studio-pane">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <svg class="icon"><use href="#ic-folder"/></svg>
+                  <span data-i18n="hl.sourceTitle">源目录可视化树（按需单层加载）</span>
+                </div>
+                <span id="hl-src-dev-badge" class="badge badge-neutral mono">st_dev: --</span>
+              </div>
+
+              <div class="explorer-toolbar">
+                <select id="hl-root-select" class="input input-sm" aria-label="Allowlist Root"></select>
+                <button type="button" class="btn btn-secondary btn-sm" id="hl-up-btn" data-i18n-title="hl.goUp">
+                  <svg class="icon icon-sm"><use href="#ic-up"/></svg>
+                </button>
+                <input id="hl-filter-input" type="search" class="input input-sm flex-1" data-i18n-placeholder="hl.filterPlaceholder" placeholder="过滤当前目录文件名..." />
+                <button type="button" class="btn btn-secondary btn-sm" id="hl-refresh-btn" data-i18n-title="common.refresh">
+                  <svg class="icon icon-sm"><use href="#ic-refresh"/></svg>
+                </button>
+              </div>
+
+              <div id="hl-breadcrumbs" class="breadcrumbs mono"></div>
+
+              <div class="selection-bar">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="hl-select-all" />
+                  <span data-i18n="hl.selectAll">全选当前页</span>
+                </label>
+                <div class="selection-meta">
+                  <span id="hl-selected-count" class="badge badge-cyan">0</span>
+                  <button type="button" class="btn btn-ghost btn-xs" id="hl-clear-sel-btn" data-i18n="hl.clearSelection">清空已选</button>
+                </div>
+              </div>
+
+              <div class="table-wrap table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="col-check"></th>
+                      <th data-i18n="hl.colName">名称</th>
+                      <th data-i18n="hl.colSize">大小</th>
+                      <th data-i18n="hl.colInode">Inode</th>
+                      <th data-i18n="hl.colNlink">硬链数 nlink</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hl-entries-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right Pane: Target Share & Execution Strategy -->
+            <div class="panel studio-pane">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <svg class="icon"><use href="#ic-link"/></svg>
+                  <span data-i18n="hl.targetTitle">目标共享与执行策略</span>
+                </div>
+                <span id="hl-same-dev-pill" class="badge badge-neutral">--</span>
+              </div>
+
+              <div class="stack-md pad-body">
+                <!-- Target Presets -->
+                <div id="hl-presets-wrap" class="field">
+                  <label data-i18n="hl.targetPresets">快捷目标共享预设</label>
+                  <div id="hl-presets-grid" class="preset-grid"></div>
+                </div>
+
+                <!-- Target Directory Path -->
+                <div class="field">
+                  <label for="hl-target-input" data-i18n="hl.targetPath">目标目录绝对路径</label>
+                  <div class="input-row">
+                    <input id="hl-target-input" type="text" class="input mono flex-1" data-i18n-placeholder="hl.targetPlaceholder" placeholder="/share/CACHEDEV1_DATA/MediaTV" />
+                    <button type="button" class="btn btn-secondary btn-sm" id="hl-browse-target-btn">
+                      <svg class="icon icon-sm"><use href="#ic-folder"/></svg>
+                      <span data-i18n="common.browse">浏览</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="hl-mkdir-btn" data-i18n-title="hl.newSubfolder">
+                      <svg class="icon icon-sm"><use href="#ic-folder-plus"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="hl-cross-dev-warning" class="callout callout-danger hidden"></div>
+
+                <!-- Strategy Options -->
+                <div class="options-grid">
+                  <div class="field">
+                    <label for="hl-conflict-select" data-i18n="hl.conflictPolicy">冲突处理策略</label>
+                    <select id="hl-conflict-select" class="input input-sm">
+                      <option value="skip" data-i18n="hl.conflictSkip">跳过已存在（skip）</option>
+                      <option value="rename" data-i18n="hl.conflictRename">自动重命名（rename）</option>
+                      <option value="overwrite_same_inode" data-i18n="hl.conflictSameInode">仅幂等覆盖同 inode</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="hl-structure-select" data-i18n="hl.structureMode">目录结构模式</label>
+                    <select id="hl-structure-select" class="input input-sm">
+                      <option value="flat" data-i18n="hl.structFlat">扁平放入目标目录（flat）</option>
+                      <option value="preserve_tree" data-i18n="hl.structPreserve">保留子目录层级（cp -al）</option>
+                    </select>
+                  </div>
+                </div>
+
+                <label class="switch-card">
+                  <input type="checkbox" id="hl-protect-ro" />
+                  <div>
+                    <div class="switch-title" data-i18n="hl.protectRO">防误改保护（执行 chmod a-w 去掉写权限）</div>
+                    <div class="muted text-xs" data-i18n="hl.protectROHint">注意：硬链接共享同一 inode 权限位；若目标 SMB 共享本身已全局只读，可保持关闭。</div>
+                  </div>
+                </label>
+
+                <!-- Action Buttons -->
+                <div class="action-bar">
+                  <button type="button" class="btn btn-secondary flex-1" id="hl-dryrun-btn">
+                    <svg class="icon icon-sm"><use href="#ic-eye"/></svg>
+                    <span data-i18n="hl.dryRunBtn">Dry-Run 预演预览</span>
+                  </button>
+                  <button type="button" class="btn btn-primary flex-1" id="hl-execute-btn">
+                    <svg class="icon icon-sm"><use href="#ic-link"/></svg>
+                    <span data-i18n="hl.executeBtn">创建硬链接（0 额外空间）</span>
+                  </button>
+                </div>
+
+                <!-- Execution / Dry-Run Result Panel -->
+                <div id="hl-result-card" class="result-card hidden">
+                  <div class="result-header">
+                    <strong id="hl-result-title">--</strong>
+                    <span id="hl-result-badges" class="btn-group"></span>
+                  </div>
+                  <div id="hl-result-caveat" class="muted text-xs hidden"></div>
+                  <div class="table-wrap table-scroll-sm">
+                    <table class="data-table data-table-compact">
+                      <thead>
+                        <tr>
+                          <th data-i18n="hl.resStatus">状态</th>
+                          <th data-i18n="hl.resSource">源路径</th>
+                          <th data-i18n="hl.resTarget">目标路径</th>
+                          <th data-i18n="hl.resMsg">说明</th>
+                        </tr>
+                      </thead>
+                      <tbody id="hl-result-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: INODE INSPECTOR ==================== -->
+        <section id="view-inode" class="view">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg class="icon"><use href="#ic-inode"/></svg>
+                <span data-i18n="inode.title">同源 Inode 全卷反查与安全解绑</span>
+              </div>
+              <span class="badge badge-emerald" data-i18n="inode.safetyBadge">强校验 nlink &gt;= 2 · 严防误删原件</span>
+            </div>
+
+            <div class="pad-body stack-md">
+              <form id="inode-form" class="input-row">
+                <input id="inode-path-input" type="text" class="input mono flex-1" data-i18n-placeholder="inode.pathPlaceholder" placeholder="输入文件绝对路径，或在硬链接工作室直接点击 nlink > 1 徽章..." required />
+                <button type="button" class="btn btn-secondary" id="inode-pick-btn">
+                  <svg class="icon icon-sm"><use href="#ic-folder"/></svg>
+                  <span data-i18n="inode.pickFile">挑选文件</span>
+                </button>
+                <button type="submit" class="btn btn-primary" id="inode-scan-btn">
+                  <svg class="icon icon-sm"><use href="#ic-inode"/></svg>
+                  <span data-i18n="inode.scanBtn">按需反查分身</span>
+                </button>
+              </form>
+
+              <div id="inode-empty" class="empty-state">
+                <svg class="icon icon-xl muted"><use href="#ic-inode"/></svg>
+                <p data-i18n="inode.emptyHint">选择任意文件以追踪其物理 inode 在同卷各共享路径下的所有硬链接分身。当 nlink = 1 时自动走零扫盘快路径。</p>
+              </div>
+
+              <div id="inode-result" class="stack-md hidden">
+                <div class="meta-strip">
+                  <div class="meta-box">
+                    <span class="muted text-xs">Device (st_dev)</span>
+                    <strong class="mono" id="inode-meta-dev">--</strong>
+                  </div>
+                  <div class="meta-box">
+                    <span class="muted text-xs">Inode</span>
+                    <strong class="mono" id="inode-meta-ino">--</strong>
+                  </div>
+                  <div class="meta-box">
+                    <span class="muted text-xs" data-i18n="hl.colSize">大小</span>
+                    <strong class="mono" id="inode-meta-size">--</strong>
+                  </div>
+                  <div class="meta-box">
+                    <span class="muted text-xs">nlink</span>
+                    <strong class="mono text-cyan" id="inode-meta-nlink">--</strong>
+                  </div>
+                </div>
+
+                <div id="inode-skipped-binds" class="callout callout-info hidden"></div>
+
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="inode.colPath">分身路径</th>
+                        <th data-i18n="inode.colRole">角色 / 保护属性</th>
+                        <th data-i18n="inode.colAction">安全解绑</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inode-peers-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: BIND MOUNT MANAGER ==================== -->
+        <section id="view-mounts" class="view">
+          <div class="callout callout-info" id="mounts-mode-callout"></div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg class="icon"><use href="#ic-layers"/></svg>
+                <span data-i18n="mounts.title">内核级只读 Bind Mount 规则表（mounts.conf）</span>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary btn-sm" id="mounts-add-btn">
+                  <svg class="icon icon-sm"><use href="#ic-plus"/></svg>
+                  <span data-i18n="mounts.addBtn">新增映射规则</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="mounts-ensure-btn">
+                  <svg class="icon icon-sm"><use href="#ic-check"/></svg>
+                  <span data-i18n="mounts.ensureBtn">Ensure 纯内存自愈</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="mounts-reload-btn">
+                  <svg class="icon icon-sm"><use href="#ic-refresh"/></svg>
+                  <span data-i18n="mounts.reloadBtn">热重载 Reload</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="mounts.colEnabled">启用</th>
+                    <th data-i18n="mounts.colSource">源目录</th>
+                    <th data-i18n="mounts.colTarget">只读挂载点</th>
+                    <th data-i18n="mounts.colState">内核状态 (/proc/mounts)</th>
+                    <th data-i18n="mounts.colActions">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="mounts-rules-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- QTS Boot Self-Heal & Shutdown Hook Health -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg class="icon"><use href="#ic-shield"/></svg>
+                <span data-i18n="mounts.hooksTitle">QTS 开机自愈巡检 &amp; 关机安全卸载钩子体检</span>
+              </div>
+              <span class="badge badge-emerald" data-i18n="mounts.autorunSafe">未改动 autorun.sh · 规避安全中心告警</span>
+            </div>
+            <div id="mounts-hooks-grid" class="hooks-grid pad-body"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: SECURITY, SMB ABE & AUDIT ==================== -->
+        <section id="view-security" class="view">
+          <div class="two-col-grid">
+            <!-- Sandbox & Privacy Policy -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <svg class="icon"><use href="#ic-shield"/></svg>
+                  <span data-i18n="sec.sandboxTitle">路径沙箱白名单与隐私护栏</span>
+                </div>
+              </div>
+              <div class="pad-body stack-md" id="sec-sandbox-body"></div>
+            </div>
+
+            <!-- Change Admin Password -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title">
+                  <svg class="icon"><use href="#ic-lock"/></svg>
+                  <span data-i18n="sec.passwordTitle">修改管理员密码（Argon2id）</span>
+                </div>
+              </div>
+              <form id="change-pw-form" class="pad-body stack-md">
+                <div class="field">
+                  <label for="pw-current" data-i18n="sec.currentPw">当前密码</label>
+                  <input id="pw-current" type="password" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="pw-new" data-i18n="sec.newPw">新密码（至少 8 位）</label>
+                  <input id="pw-new" type="password" class="input" minlength="8" required />
+                </div>
+                <div class="field">
+                  <label for="pw-confirm" data-i18n="sec.confirmNewPw">确认新密码</label>
+                  <input id="pw-confirm" type="password" class="input" minlength="8" required />
+                </div>
+                <button type="submit" class="btn btn-primary" data-i18n="sec.updatePwBtn">更新密码并吊销旧会话</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- SMB ABE Helper -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg class="icon"><use href="#ic-drive"/></svg>
+                <span data-i18n="sec.abeTitle">SMB ABE 隐身隔离体检向导（只读检测）</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="abe-refresh-btn">
+                <svg class="icon icon-sm"><use href="#ic-refresh"/></svg>
+                <span data-i18n="common.refresh">重新体检</span>
+              </button>
+            </div>
+            <div id="sec-abe-body" class="pad-body stack-md"></div>
+          </div>
+
+          <!-- Full Audit Log -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">
+                <svg class="icon"><use href="#ic-file"/></svg>
+                <span data-i18n="sec.auditTitle">操作审计日志（JSONL）</span>
+              </div>
+              <div class="btn-group">
+                <input id="audit-filter-input" type="search" class="input input-sm" data-i18n-placeholder="sec.auditFilter" placeholder="筛选 action / 路径..." />
+                <button type="button" class="btn btn-secondary btn-sm" id="audit-refresh-btn">
+                  <svg class="icon icon-sm"><use href="#ic-refresh"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="audit.colTime">时间</th>
+                    <th data-i18n="audit.colAction">操作</th>
+                    <th data-i18n="audit.colActor">操作者</th>
+                    <th data-i18n="audit.colPath">路径</th>
+                    <th data-i18n="audit.colStatus">结果</th>
+                    <th data-i18n="audit.colDetail">详情</th>
+                  </tr>
+                </thead>
+                <tbody id="full-audit-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DIALOG ==================== -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button type="button" class="btn btn-ghost btn-xs" id="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
